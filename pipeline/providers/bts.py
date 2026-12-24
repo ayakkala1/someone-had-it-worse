@@ -132,7 +132,7 @@ class BTSProvider(FlightProvider):
         if path.exists():
             return path
         self.cache.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".part")
+        tmp = path.with_suffix(f".{os.getpid()}.part")     # never shared between workers
         with requests.get(URL.format(y=year, m=month), stream=True, timeout=120) as r:
             if r.status_code != 200 or int(r.headers.get("Content-Length", 0)) < 1_000_000:
                 raise ProviderUnavailable(f"BTS has not published {year}-{month:02d}")
@@ -161,7 +161,9 @@ class BTSProvider(FlightProvider):
                     raw = pd.read_csv(io.BufferedReader(f), usecols=lambda c: c.strip() in
                                       {u.strip() for u in USE}, dtype=str, encoding="latin-1")
             df = normalise(raw)
-            df.to_pickle(parsed)
+            tmp = parsed.with_suffix(f".{os.getpid()}.part")
+            df.to_pickle(tmp)
+            os.replace(tmp, parsed)     # another worker may be reading it
         self._month = (key, df)
         return df
 

@@ -76,6 +76,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add daily reports"
+          # Someone may have pushed while this was building.
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push
 
       # Rebuilt only when the data or the scoring changes; otherwise restored.
