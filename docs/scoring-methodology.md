@@ -46,7 +46,20 @@ A diverted flight with no recorded landing may have been an accident. Such fligh
 { "2026-01-15": ["XX123-AAA-BBB"] }
 ```
 
-The data has no accident flag, so **that list needs a person**. The reason and source for each entry are in [`exclusions.md`](exclusions.md). The templates never give a reason for a gate return or diversion.
+The reason and source for each listed flight are in [`exclusions.md`](exclusions.md).
+
+The data has no accident flag, so `pipeline/accidents.py` looks at what each aircraft did next. A flight is held when its aircraft
+
+- diverted or went back to the gate, and then did not fly for 3 days, or
+- did anything else, and then did not fly for 7.
+
+Flights sharing its number that day, and cancellations of the same aircraft that day, are held with it. Held flights are treated like the ones above: counted, never ranked, narrated or given awards.
+
+In the last days of the newest month, nobody can see what happened next. Diverted and returned flights whose aircraft has not reappeared are held until the following month is published, when `auto` rebuilds the last 7 days. That can change a published winner; the issue number stays.
+
+Held flights that would have made the page are listed with reasons in `data/review/held.json`, which the site does not serve. To release one, add it to `data/reference/cleared.json`, in the same form as the exclusions, and rebuild the month. If a flight is on both lists it stays held.
+
+**This does not replace a person.** Holding a flight is not a finding: most are routine maintenance. It misses aircraft that were repaired quickly, and AeroAPI reports cover one day, so nothing can be seen there. BTS also leaves some accident flights out entirely, such as AS1282 on January 5, 2024. The templates never give a reason for a gate return or diversion.
 
 ## Changing it
 

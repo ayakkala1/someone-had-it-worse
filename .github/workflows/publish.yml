@@ -71,7 +71,7 @@ jobs:
 
       - name: Commit new reports
         run: |
-          git add data/reports data/indexes
+          git add data/reports data/indexes data/review
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

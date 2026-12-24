@@ -28,6 +28,6 @@ it('scores a ranked flight and offers to share it', () => {
 it('shows an excluded flight a plain notice, with no score, joke or share button', () => {
   // What the lookup holds for a flight in data/reference/exclusions.json.
   const html = page({ ...report.flights[id], rank: null, worse: null, pct: null, hist: null, tl: [], px: [], deck: null })
-  expect(html).toContain('We do not rank this flight.')
+  expect(html).toContain('This flight is on file but not ranked.')
   expect(html).not.toMatch(/misery|share|suffering|worse/i)
 })

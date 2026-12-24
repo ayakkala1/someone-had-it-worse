@@ -16,6 +16,7 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date as Date
 from pathlib import Path
 
+from . import accidents
 from .providers.base import ProviderUnavailable
 from .providers.bts import BTSProvider
 from .reporting import baselines, build
@@ -26,23 +27,37 @@ def _drives():
     return json.loads(p.read_text()) if p.exists() else {}
 
 
+def _month_after(ym):
+    try:
+        return BTSProvider().month(*map(int, _next(ym).split("-")))[accidents.NEEDS]
+    except ProviderUnavailable:
+        return None
+
+
 def _month_job(job):
+    """`reports` is True for the whole month, or the set of dates wanted."""
     ym, lookup_dates, reports = job
     y, m = map(int, ym.split("-"))
     p = BTSProvider()
     df, base, drives = p.month(y, m), baselines.load(), _drives()
+    # Judged on whole months, because the evidence is what each aircraft did next.
+    df = df.assign(held=accidents.hold(df, _month_after(ym)))
     out = []
     for d, day in df.groupby("date"):
-        if reports or d in lookup_dates:
+        if reports is True or d in (reports or ()) or d in lookup_dates:
             out.append(build.build_day(day, p.coverage(), base, drives, d in lookup_dates))
     return out
 
 
 def _run(jobs, workers):
     # Several jobs can share a month, so download and parse those once, up front.
-    months = [j[0] for j in jobs]
+    # Each job also reads the month after its own (see _month_after).
+    months = [m for j in jobs for m in (j[0], _next(j[0]))]
     for ym in sorted({m for m in months if months.count(m) > 1}):
-        BTSProvider().month(*map(int, ym.split("-")))
+        try:
+            BTSProvider().month(*map(int, ym.split("-")))
+        except ProviderUnavailable:
+            if ym in {j[0] for j in jobs}: raise
     with ProcessPoolExecutor(max_workers=min(workers, len(jobs)) or 1) as ex:
         return [r for rs in ex.map(_month_job, jobs) for r in rs]
 
@@ -71,6 +86,7 @@ def main(argv=None):
         p = FixtureProvider()
         r = build.build_day(p.flights(p.doc["date"]), p.coverage(), baselines.load(), _drives(), False)
         r["issue"], r["reported"] = 1, p.doc["reported"]
+        r.pop("held")
         build.dump(build.DATA / "reports/demo.json", r)
         print("demo:", r["winner"], r["hall"][0][6])
     elif x.command == "month":
@@ -79,11 +95,14 @@ def main(argv=None):
         print(f"{len(rs)} reports")
     elif x.command == "auto":
         meta = build._load(build.DATA / "indexes/meta.json", {})
-        ym, new = _next(meta["latest"][:7]), []
+        last = meta["latest"][:7]
+        ym, new = _next(last), []
         while ym <= Date.today().isoformat()[:7] and BTSProvider.published(*map(int, ym.split("-"))):
             new.append(ym); ym = _next(ym)
         if new:
-            build.publish(_run([(m, set(), True) for m in new], x.workers))
+            # The new month shows what became of aircraft at the end of the last one.
+            recheck = set(_days([last])[-accidents.QUIET:])
+            build.publish(_run([(last, set(), recheck)] + [(m, set(), True) for m in new], x.workers))
         print("new months:", ", ".join(new) or f"none; {ym} is not published yet")
     elif x.command == "lookup":
         want = [r[0] for r in build._load(build.DATA / "indexes/dates.json", [])][-x.days:]
@@ -112,6 +131,7 @@ def main(argv=None):
         except ProviderUnavailable as e:
             print(f"skipped: {e}"); return
         r = build.build_day(day, p.coverage(), baselines.load(), _drives(), False)
+        r.pop("held")
         # Kept apart from the permanent collection: partial coverage earns no issue number.
         build.dump(build.DATA / "live/current.json", r)
         build.refresh_meta()

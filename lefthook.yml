@@ -1,0 +1,16 @@
+# Git hooks (installed by `npm install` in frontend/ via the "prepare" script).
+# CI runs the same scans again, so don't bypass these with --no-verify.
+
+pre-commit:
+  jobs:
+    - name: secrets
+      run: scripts/hooks/require.sh gitleaks "brew install gitleaks" && gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml .
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: secrets
+      run: scripts/hooks/require.sh gitleaks "brew install gitleaks" && gitleaks git --redact --no-banner --config .gitleaks.toml --log-opts="--branches --not --remotes" .
+
+    - name: audit
+      run: npm --prefix frontend audit --audit-level=high

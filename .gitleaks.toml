@@ -1,0 +1,11 @@
+# Secret scanning. Extends gitleaks' built-in rules with the one key this project uses.
+title = "someone-had-it-worse"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "aeroapi-key"
+description = "FlightAware AeroAPI key assigned in a file"
+regex = '''(?i)AEROAPI_KEY["']?\s*[=:]\s*["']?[A-Za-z0-9]{20,}'''
+keywords = ["aeroapi_key"]
