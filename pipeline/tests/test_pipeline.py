@@ -389,3 +389,19 @@ def test_auto_rechecks_the_end_of_the_last_month(monkeypatch):
     monkeypatch.setattr(cli, "Date", type("D", (), {"today": staticmethod(lambda: __import__("datetime").date(2027, 1, 5))}))
     cli.main(["auto"])
     assert jobs == [("2026-10", set(), {f"2026-10-{d}" for d in range(25, 32)}), ("2026-11", set(), True)]
+
+
+def test_excluded_flights_are_not_published():
+    listed = json.loads((build.DATA / "reference/exclusions.json").read_text())
+    assert listed and list(listed) == sorted(listed)
+    alltime = {(r[1], r[0]) for r in json.loads((build.DATA / "indexes/alltime.json").read_text())}
+    issued = json.loads((build.DATA / "indexes/issues.json").read_text())["issued"]
+    for date, ids in listed.items():
+        path = build.DATA / f"reports/{date.replace('-', '/')}.json"
+        if not path.exists(): continue
+        r = json.loads(path.read_text())
+        month = json.loads((build.DATA / f"indexes/halls/{date[:7]}.json").read_text())
+        shown = {r["winner"], issued[date]["id"], *r["flights"], *(h[0] for h in r["hall"]), *(a[1] for a in r["awards"]),
+                 *(h[0] for h in month[date])}
+        assert not shown & set(ids), date
+        assert not alltime & {(date, i) for i in ids}, date

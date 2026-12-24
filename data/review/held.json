@@ -8,11 +8,21 @@
  "2026-01-05": {
   "DL1923-STT-JFK": "aircraft did not fly again for 3 days"
  },
+ "2026-01-08": {
+  "UA3496-ORD-SAV": "listed in exclusions.json"
+ },
  "2026-01-09": {
   "AA510-LAX-LIH": "aircraft did not fly again for 5 days"
  },
+ "2026-01-12": {
+  "UA4295-IAD-MOB": "listed in exclusions.json"
+ },
  "2026-01-13": {
   "UA6220-SAV-IAH": "aircraft did not fly again for 3 days"
+ },
+ "2026-01-15": {
+  "AA3057-ROC-CLT": "listed in exclusions.json",
+  "AA1866-PHX-MRY": "listed in exclusions.json"
  },
  "2026-01-18": {
   "F92071-PHL-RDU": "aircraft did not fly again for 28 days"
@@ -34,6 +44,9 @@
  "2026-02-02": {
   "UA5499-ORD-SBN": "aircraft did not fly again for 3 days"
  },
+ "2026-02-03": {
+  "DL1676-SAT-ATL": "listed in exclusions.json"
+ },
  "2026-02-04": {
   "UA5064-DEC-ORD": "same flight number or aircraft as a held flight that day"
  },
@@ -42,6 +55,9 @@
  },
  "2026-02-20": {
   "AA5660-DTW-DCA": "same flight number or aircraft as a held flight that day"
+ },
+ "2026-02-22": {
+  "DL1067-SAV-ATL": "listed in exclusions.json"
  },
  "2026-02-25": {
   "AA1302-DFW-TUL": "aircraft did not fly again for 7 days"
@@ -84,6 +100,9 @@
   "F92547-MCO-CVG": "aircraft did not fly again for at least 57 days",
   "UA797-IAD-LAX": "aircraft did not fly again for 6 days"
  },
+ "2026-04-07": {
+  "DL1430-SNA-SEA": "listed in exclusions.json"
+ },
  "2026-04-08": {
   "F91545-RSW-CLE": "aircraft did not fly again for at least 54 days"
  },
@@ -112,6 +131,9 @@
  "2026-04-22": {
   "AA2532-RSW-ORD": "aircraft did not fly again for 7 days"
  },
+ "2026-04-26": {
+  "DL2309-MSP-MCO": "listed in exclusions.json"
+ },
  "2026-04-29": {
   "UA2465-AVL-DEN": "aircraft did not fly again for 8 days"
  },
@@ -123,7 +145,7 @@
   "UA5696-HOB-IAH": "aircraft did not fly again for 4 days"
  },
  "2026-05-10": {
-  "UA5134-IAD-MGW": "aircraft did not fly again for 3 days"
+  "UA5134-IAD-MGW": "listed in exclusions.json"
  },
  "2026-05-12": {
   "UA4788-ABE-ORD": "aircraft did not fly again for 5 days"
@@ -211,6 +233,9 @@
   "UA2096-LAX-EWR": "aircraft did not fly again for 5 days",
   "UA1227-EWR-SFO": "aircraft did not fly again for 16 days"
  },
+ "2026-07-31": {
+  "UA5240-DEN-GJT": "listed in exclusions.json"
+ },
  "2026-08-01": {
   "G4714-AZA-RFD": "aircraft did not fly again for 7 days"
  },
@@ -224,7 +249,7 @@
   "UA5640-ORD-TVC": "aircraft did not fly again for 7 days"
  },
  "2026-08-10": {
-  "AA1760-MYR-CLT": "aircraft did not fly again for 11 days"
+  "AA1760-MYR-CLT": "listed in exclusions.json"
  },
  "2026-08-11": {
   "F92540-ATL-CMH": "aircraft did not fly again for 30 days"
@@ -233,10 +258,11 @@
   "F93108-LAS-STL": "aircraft did not fly again for 28 days"
  },
  "2026-08-15": {
-  "F92513-PHL-DEN": "aircraft did not fly again for 3 days"
+  "F92513-PHL-DEN": "aircraft did not fly again for 3 days",
+  "WN1898-HOU-BNA": "listed in exclusions.json"
  },
  "2026-08-17": {
-  "AA5501-DCA-ALB": "aircraft did not fly again for 3 days"
+  "AA5501-DCA-ALB": "listed in exclusions.json"
  },
  "2026-08-19": {
   "F91158-ATL-EWR": "aircraft did not fly again for 22 days"
@@ -276,10 +302,15 @@
   "F93699-CLT-MIA": "aircraft did not fly again for 15 days"
  },
  "2026-10-05": {
+  "DL1780-SJU-BOS": "listed in exclusions.json",
+  "AA1239-BOS-ORD": "listed in exclusions.json",
   "G426-MFE-LAS": "aircraft did not fly again for 9 days"
  },
  "2026-10-11": {
   "G42057-SNA-DSM": "aircraft did not fly again for 9 days"
+ },
+ "2026-10-12": {
+  "AA4647-BUF-DCA": "listed in exclusions.json"
  },
  "2026-10-19": {
   "AA2211-MSP-ORD": "aircraft did not fly again for 3 days"
@@ -298,6 +329,7 @@
   "G4883-OMA-PGD": "aircraft did not fly again for at least 4 days"
  },
  "2026-10-29": {
+  "DL2295-MSP-FAR": "listed in exclusions.json",
   "AA3089-VPS-DFW": "aircraft did not fly again for at least 3 days",
   "AA1153-ATL-ORD": "aircraft did not fly again for at least 3 days"
  },

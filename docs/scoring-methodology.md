@@ -46,6 +46,8 @@ A diverted flight with no recorded landing may have been an accident. Such fligh
 { "2026-01-15": ["XX123-AAA-BBB"] }
 ```
 
+The reason and source for each listed flight are in [`exclusions.md`](exclusions.md).
+
 The data has no accident flag, so `pipeline/accidents.py` looks at what each aircraft did next. A flight is held when its aircraft
 
 - diverted or went back to the gate, and then did not fly for 3 days, or
