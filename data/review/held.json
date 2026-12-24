@@ -144,6 +144,9 @@
   "NK2232-FLL-IAH": "same flight number or aircraft as a held flight that day",
   "UA5696-HOB-IAH": "aircraft did not fly again for 4 days"
  },
+ "2026-05-05": {
+  "UA2123-DEN-SFO": "listed in exclusions.json"
+ },
  "2026-05-10": {
   "UA5134-IAD-MGW": "listed in exclusions.json"
  },
@@ -175,6 +178,7 @@
  },
  "2026-06-02": {
   "AA1980-DFW-JAX": "same flight number or aircraft as a held flight that day",
+  "AA2613-SLC-DFW": "listed in exclusions.json",
   "AA5439-VPS-CLT": "same flight number or aircraft as a held flight that day"
  },
  "2026-06-05": {
@@ -196,7 +200,8 @@
   "UA5480-SFO-ACV": "aircraft did not fly again for 3 days"
  },
  "2026-06-26": {
-  "B6993-BOS-DEN": "aircraft did not fly again for 7 days"
+  "B6993-BOS-DEN": "aircraft did not fly again for 7 days",
+  "UA5078-DEN-BFF": "listed in exclusions.json"
  },
  "2026-07-04": {
   "AA116-OGG-DFW": "aircraft did not fly again for 8 days",
