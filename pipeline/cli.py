@@ -39,6 +39,10 @@ def _month_job(job):
 
 
 def _run(jobs, workers):
+    # Several jobs can share a month, so download and parse those once, up front.
+    months = [j[0] for j in jobs]
+    for ym in sorted({m for m in months if months.count(m) > 1}):
+        BTSProvider().month(*map(int, ym.split("-")))
     with ProcessPoolExecutor(max_workers=min(workers, len(jobs)) or 1) as ex:
         return [r for rs in ex.map(_month_job, jobs) for r in rs]
 

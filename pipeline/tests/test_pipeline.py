@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pipeline import cli
 from pipeline.awards.engine import give
 from pipeline.providers import aeroapi, bts, faa
 from pipeline.providers.base import ProviderUnavailable
@@ -282,3 +283,18 @@ def test_aeroapi_normalises_local_clocks():
              actual_on="2026-12-22T09:48:00Z", actual_in="2026-12-22T10:00:00Z", scheduled_in="2026-12-22T04:43:00Z")
     r = aeroapi.normalise([f], "2026-12-21").iloc[0]
     assert (r.sched_dep, r.wheels_off, r.arr, r.arr_delay) == (1113, 1440, 1560, 317)
+
+
+def test_a_month_shared_by_workers_is_downloaded_once_first(monkeypatch):
+    log = []
+
+    class Pool:
+        def __init__(self, max_workers): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def map(self, fn, jobs): log.append("workers"); return []
+
+    monkeypatch.setattr(cli, "ProcessPoolExecutor", Pool)
+    monkeypatch.setattr(bts.BTSProvider, "month", lambda self, y, m: log.append((y, m)))
+    cli._run([("2026-10", {"a"}, False), ("2026-10", {"b"}, False), ("2026-09", {"c"}, False)], 4)
+    assert log == [(2026, 10), "workers"]
