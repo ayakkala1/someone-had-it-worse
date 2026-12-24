@@ -1,0 +1,117 @@
+"""python -m pipeline <command>
+
+  demo                          build the labelled demonstration report
+  month 2026-10 [2026-09 ...]   build daily reports from BTS (add --lookup)
+  auto                          build any BTS month published since the last report
+  lookup --days 31              rebuild the flight lookup for the newest days
+  live                          snapshot FAA airport conditions
+  current 2026-12-22            partial report through AeroAPI, if configured
+  baselines 2026-01 ...         refreeze historical baselines
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from datetime import date as Date
+from pathlib import Path
+
+from .providers.base import ProviderUnavailable
+from .providers.bts import BTSProvider
+from .reporting import baselines, build
+
+
+def _drives():
+    p = Path("data/reference/drive_times.json")
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def _month_job(job):
+    ym, lookup_dates, reports = job
+    y, m = map(int, ym.split("-"))
+    p = BTSProvider()
+    df, base, drives = p.month(y, m), baselines.load(), _drives()
+    out = []
+    for d, day in df.groupby("date"):
+        if reports or d in lookup_dates:
+            out.append(build.build_day(day, p.coverage(), base, drives, d in lookup_dates))
+    return out
+
+
+def _run(jobs, workers):
+    with ProcessPoolExecutor(max_workers=min(workers, len(jobs)) or 1) as ex:
+        return [r for rs in ex.map(_month_job, jobs) for r in rs]
+
+
+def _days(yms):
+    import calendar
+    return [f"{ym}-{d:02d}" for ym in yms for d in range(1, calendar.monthrange(*map(int, ym.split('-')))[1] + 1)]
+
+
+def _next(ym):
+    y, m = map(int, ym.split("-"))
+    return f"{y + m // 12}-{m % 12 + 1:02d}"
+
+
+def main(argv=None):
+    a = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("command", choices=["demo", "month", "auto", "lookup", "live", "current", "baselines"])
+    a.add_argument("when", nargs="*")
+    a.add_argument("--lookup", action="store_true")
+    a.add_argument("--days", type=int, default=31)
+    a.add_argument("--workers", type=int, default=4)
+    x = a.parse_args(argv)
+
+    if x.command == "demo":
+        from .providers.fixture import FixtureProvider
+        p = FixtureProvider()
+        r = build.build_day(p.flights(p.doc["date"]), p.coverage(), baselines.load(), _drives(), False)
+        r["issue"], r["reported"] = 1, p.doc["reported"]
+        build.dump(build.DATA / "reports/demo.json", r)
+        print("demo:", r["winner"], r["hall"][0][6])
+    elif x.command == "month":
+        rs = _run([(ym, set(_days([ym])) if x.lookup else set(), True) for ym in x.when], x.workers)
+        build.publish(rs)
+        print(f"{len(rs)} reports")
+    elif x.command == "auto":
+        meta = build._load(build.DATA / "indexes/meta.json", {})
+        ym, new = _next(meta["latest"][:7]), []
+        while ym <= Date.today().isoformat()[:7] and BTSProvider.published(*map(int, ym.split("-"))):
+            new.append(ym); ym = _next(ym)
+        if new:
+            build.publish(_run([(m, set(), True) for m in new], x.workers))
+        print("new months:", ", ".join(new) or f"none; {ym} is not published yet")
+    elif x.command == "lookup":
+        want = [r[0] for r in build._load(build.DATA / "indexes/dates.json", [])][-x.days:]
+        have = {p.name for p in (build.DATA / "lookup").glob("*")}
+        need = [d for d in want if d not in have]
+        if need:
+            # Days are independent, so spread them over the workers.
+            jobs = [(ym, set(ds[i::x.workers]), False) for ym in sorted({d[:7] for d in need})
+                    for ds in [[d for d in need if d[:7] == ym]] for i in range(x.workers) if ds[i::x.workers]]
+            _run(jobs, x.workers)
+        gone = build.prune_lookup(x.days)
+        print(f"lookup: {len(need)} built, {len(gone)} pruned")
+    elif x.command == "live":
+        from .providers import faa
+        snap = faa.fetch()
+        build.dump(build.DATA / "live/conditions.json", snap)
+        print(f"live: {len(snap['rows'])} conditions")
+    elif x.command == "current":
+        from .providers.aeroapi import AeroAPIProvider
+        if (build._load(build.DATA / "live/current.json", None) or {}).get("date") == x.when[0]:
+            build.refresh_meta()
+            print("current: already fetched"); return
+        try:
+            p = AeroAPIProvider()
+            day = p.flights(x.when[0])
+        except ProviderUnavailable as e:
+            print(f"skipped: {e}"); return
+        r = build.build_day(day, p.coverage(), baselines.load(), _drives(), False)
+        # Kept apart from the permanent collection: partial coverage earns no issue number.
+        build.dump(build.DATA / "live/current.json", r)
+        build.refresh_meta()
+        print("current:", r["winner"])
+    elif x.command == "baselines":
+        ms = [BTSProvider().month(*map(int, m.split("-"))) for m in x.when]
+        baselines.PATH.write_text(json.dumps(baselines.build(ms, x.when), separators=(",", ":")))

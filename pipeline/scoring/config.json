@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "note": "misery = 100 * (1 - product(1 - weight * severity)). Every severity is 0..1.",
+  "delay": {
+    "weight": 0.80,
+    "absolute_share": 0.65,
+    "absolute_scale_min": 180,
+    "relative_scale": 2.0,
+    "grace_min": 10
+  },
+  "ground":      {"weight": 0.45, "scale_min": 120, "default_typical_taxi": 16},
+  "gate_return": {"weight": 0.25, "one": 0.6, "several": 1.0},
+  "diversion":   {"weight": 0.25, "elsewhere": 0.7, "back_to_origin": 1.0},
+  "overnight":   {"weight": 0.25, "night_start": 0, "night_end": 300, "full_min": 240},
+  "revisions":   {"weight": 0.15, "scale": 4},
+  "cancelled":   {"base": 0.45, "left_gate": 0.25, "wait_weight": 0.45, "wait_scale_min": 120},
+  "stranded":    {"base": 0.78}
+}

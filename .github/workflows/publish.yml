@@ -1,0 +1,137 @@
+name: Publish
+
+# One workflow: refresh data, test, build, deploy.
+#   Every 6 hours  FAA conditions are refreshed, and BTS is checked for a new month.
+#   Manually       backfill any published month, or change how long lookups are kept.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      months:
+        description: "Months to build or rebuild, e.g. 2025-11 2025-12"
+        default: ""
+      lookup_days:
+        description: "Days of every-flight lookup to keep (about 8 MB each)"
+        default: "31"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.14", cache: pip }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q pipeline
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run typecheck && npm test
+        working-directory: frontend
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write     # commits new daily reports
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.14", cache: pip }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install -r requirements.txt
+
+      - name: Backfill requested months
+        if: inputs.months != ''
+        env:
+          MONTHS: ${{ inputs.months }}
+        run: |
+          for m in $MONTHS; do [[ "$m" =~ ^20[0-9]{2}-(0[1-9]|1[0-2])$ ]] || { echo "::error::Bad month: $m"; exit 1; }; done
+          python -m pipeline month $MONTHS
+
+      # If a source is down the site still deploys, showing the last complete day with its real date.
+      - name: Build any newly published BTS month
+        id: auto
+        continue-on-error: true
+        run: python -m pipeline auto
+
+      - name: Commit new reports
+        run: |
+          git add data/reports data/indexes
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add daily reports"
+          git push
+
+      # Rebuilt only when the data or the scoring changes; otherwise restored.
+      - uses: actions/cache@v6
+        with:
+          path: data/lookup
+          key: lookup-${{ inputs.lookup_days || '31' }}-${{ hashFiles('data/indexes/dates.json', 'pipeline/**/*.py', 'pipeline/**/*.json', 'data/reference/*.json') }}
+      - name: Build the flight lookup
+        env:
+          DAYS: ${{ inputs.lookup_days || '31' }}
+        run: python -m pipeline lookup --days "$DAYS"
+
+      - name: Snapshot live airport conditions
+        continue-on-error: true
+        run: python -m pipeline live
+
+      # Optional and off by default. See docs/data-sources.md before enabling.
+      # The dated cache means one paid fetch a day, however often this runs.
+      - id: day
+        run: echo "yesterday=$(TZ=America/Los_Angeles date -d yesterday +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        if: vars.AEROAPI_LICENSE_CONFIRMED == 'yes'
+        with:
+          path: data/live/current.json
+          key: current-${{ steps.day.outputs.yesterday }}
+      - name: Partial report for yesterday
+        if: vars.AEROAPI_LICENSE_CONFIRMED == 'yes'
+        continue-on-error: true
+        env:
+          DAY: ${{ steps.day.outputs.yesterday }}
+          AEROAPI_KEY: ${{ secrets.AEROAPI_KEY }}
+          AEROAPI_LICENSE_CONFIRMED: ${{ vars.AEROAPI_LICENSE_CONFIRMED }}
+          AEROAPI_AIRPORTS: ${{ vars.AEROAPI_AIRPORTS || 'KSEA' }}
+        run: python -m pipeline current "$DAY"
+
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: frontend/dist }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

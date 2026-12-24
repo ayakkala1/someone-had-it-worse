@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@font-face { font-family: Sign; src: url("/fonts/sign-800.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: Sign; src: url("/fonts/sign-600.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Archivo; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Mono; src: url("/fonts/mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Mono; src: url("/fonts/mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+@theme {
+  --color-terminal: #151614;
+  --color-charcoal: #242522;
+  --color-steel: #35362f;
+  --color-paper: #F2EBD9;
+  --color-amber: #FFB000;
+  --color-delayed: #EF662F;
+  --color-cancelled: #D94335;
+  --color-ontime: #719A69;
+  --color-dim: #A9A493;      /* secondary text on black, 7:1 */
+  --color-faded: #5C574A;    /* secondary text on paper, 6:1 */
+  --font-sign: Sign, "Helvetica Neue Condensed", "Arial Narrow", sans-serif;
+  --font-sans: Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: Mono, ui-monospace, Menlo, monospace;
+}
+
+@layer base {
+  html { background: var(--color-terminal); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); color: var(--color-paper); background: var(--color-terminal); font-size: 1.0625rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-sign); font-weight: 800; line-height: .9; letter-spacing: -.005em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-amber); outline-offset: 3px; }
+  .on-paper :focus-visible, .on-amber :focus-visible { outline-color: var(--color-terminal); }
+  ::selection { background: var(--color-amber); color: var(--color-terminal); }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3.5rem); }
+  .label { font-size: .6875rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; line-height: 1.35; }
+  .sign { font-family: var(--font-sign); font-weight: 800; line-height: .88; }
+  .section-title { font-size: clamp(2.75rem, 8vw, 6.5rem); text-transform: uppercase; }
+  .paper {
+    color: var(--color-terminal); background-color: var(--color-paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .26 0 0 0 0 .18 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+  }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3rem; padding: .5rem 1.25rem; font-family: var(--font-sign); font-weight: 800; font-size: 1.375rem; line-height: 1; text-transform: uppercase; background: var(--color-terminal); color: var(--color-paper); transition: transform .12s, background-color .12s, color .12s; }
+  .btn:hover { background: var(--color-steel); }
+  .btn:active { transform: translateY(2px); }
+  .btn-amber { background: var(--color-amber); color: var(--color-terminal); }
+  .btn-amber:hover { background: #ffc233; }
+}
+
+/* ---------- The split-flap mechanism ---------- */
+.board { background: linear-gradient(#1f201d, #191a18); border: 1px solid #3a3b35; box-shadow: inset 0 1px 0 #4a4b44, inset 0 0 0 .4rem #1b1c1a, 0 2rem 4rem -2rem #000; }
+.flaps { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap, 3px); container-type: inline-size; }
+.flap { position: relative; aspect-ratio: .68; font-family: var(--font-sign); font-weight: 800; color: var(--ink, var(--color-paper)); perspective: 300px; font-size: calc(98cqw / var(--cols) * 1.32); background: #0c0d0c; border-radius: 3px; contain: strict; }
+.flap.small { font-weight: 600; aspect-ratio: .7; }
+.flap > i { position: absolute; inset-inline: 0; height: calc(50% - .5px); overflow: hidden; font-style: normal; background: linear-gradient(#2c2d29, #262724); backface-visibility: hidden; }
+.flap > i > b { position: absolute; inset-inline: 0; height: 200%; display: grid; place-items: center; font-weight: inherit; line-height: 1; padding-bottom: .02em; }
+.flap > .arrow > b { font-size: .62em; }
+.flap > .t { top: 0; border-radius: 3px 3px 0 0; transform-origin: bottom; box-shadow: inset 0 1px 0 #42433d; }
+.flap > .t > b { top: 0; }
+.flap > .u { bottom: 0; border-radius: 0 0 3px 3px; transform-origin: top; background: linear-gradient(#1f201d, #272825 70%); }
+.flap > .u > b { bottom: 0; }
+.flap > .m { visibility: hidden; }
+.flap::after { content: ""; position: absolute; inset: calc(50% - 5%) -1px auto; height: 10%; background: linear-gradient(90deg, #4a4b44 0 2px, transparent 2px calc(100% - 2px), #4a4b44 calc(100% - 2px)); }
+
+/* ---------- Printed matter ---------- */
+.perf-v { background-image: radial-gradient(circle, var(--hole, var(--color-terminal)) 2.6px, transparent 3px); background-size: 6px 12px; background-position: center; width: 8px; }
+.perf-h { background-image: radial-gradient(circle, var(--hole, var(--color-terminal)) 2.6px, transparent 3px); background-size: 12px 6px; background-position: center; height: 8px; }
+.torn { --r: 5px; mask: radial-gradient(circle at 0 50%, transparent var(--r), #000 calc(var(--r) + .5px)) left / 51% 14px repeat-y, radial-gradient(circle at 100% 50%, transparent var(--r), #000 calc(var(--r) + .5px)) right / 51% 14px repeat-y; }
+.tag { clip-path: polygon(0 0, calc(100% - 2.5rem) 0, 100% 2.5rem, 100% calc(100% - 2.5rem), calc(100% - 2.5rem) 100%, 0 100%); }
+
+.lamp { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: currentColor; box-shadow: 0 0 .6em currentColor; flex: none; }
+.rowlink { position: relative; transition: background-color .12s; }
+.rowlink:hover, .rowlink:focus-within { background: var(--color-charcoal); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Unlayered on purpose: signage keeps its tight leading whatever size utility is applied. */
+h1, h2, h3:not(.font-sans), .sign:not(.leading-none) { line-height: .92; }

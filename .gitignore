@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.cache/
+frontend/dist/
+# Per-flight lookup shards are large and fully reproducible from BTS. CI rebuilds them.
+data/lookup/
+data/live/
+.DS_Store
+*.tsbuildinfo

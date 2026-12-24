@@ -1,0 +1,53 @@
+# The Misery Index
+
+A number from 0 to 100 for how much a flight inconvenienced its passengers. It is deterministic, configurable in [`pipeline/scoring/config.json`](../pipeline/scoring/config.json), and says nothing about safety.
+
+## Formula
+
+```
+misery = 100 × (1 − Π (1 − weightᵢ × severityᵢ))
+```
+
+Each severity is between 0 and 1. Every misfortune takes a share of what goodwill is left, so scores cannot exceed 100, extremes have diminishing returns, and a component nobody observed changes nothing.
+
+`sat(x, s) = 1 − e^(−x/s)` is the diminishing-returns curve.
+
+| Component | Weight | Severity |
+|---|---|---|
+| Late arrival | 0.80 | `0.65 × sat(late, 180) + 0.35 × sat(late ÷ scheduled duration, 2)`, where `late` is arrival delay less 10 minutes |
+| Shut in on the ground | 0.45 | `sat(minutes, 120)`: taxi-out beyond the airport's median, plus gate-return stints, plus time on the ground at a diversion |
+| Gate return | 0.25 | 0.6 for one stint, 1.0 when the record shows several |
+| Diversion | 0.25 | 0.7 elsewhere, 1.0 back to the origin |
+| Lost night | 0.25 | Unplanned minutes between 00:00 and 05:00 ÷ 240, for delays of an hour or more |
+| Estimate revisions | 0.15 | `sat(count, 4)`, where observed |
+
+**Cancelled** flights skip those and score `1 − 0.55 × (1 − 0.25 if it left the gate) × (1 − 0.45 × sat(wait, 120))`. A plain cancellation is 45: the record does not say whether anyone was already at the airport.
+
+**Diverted and never arrived** starts at 78, alongside the ground and gate components.
+
+## Assumptions worth arguing with
+
+- **Nothing is counted twice.** Departure delay and the airline's delay causes are shown but not scored, because they are inside the arrival delay. Relative delay does not add minutes; it only shifts how the same delay is weighed. Ground time is a surcharge for *where* the waiting happened, and only above normal.
+- **Diversions weigh 0.25, not more.** At 0.40, 79% of the daily winners from January to October 2026 were diversions. At 0.25, 42% are, and flights stuck on the ground get their due.
+- **Very long delays are treated as equally dreadful.** Past about 12 hours, the other components decide the order. Many passengers will have been rebooked by then, which the data cannot show.
+- **The index describes the flight, not each person.** Missed connections are invisible.
+
+## Ranking
+
+- Ranks use unrounded scores, with ties sharing a rank.
+- Percentile is the share of that day's ranked flights with a strictly lower score. It is truncated, never rounded up.
+- The historical percentile compares against `baselines.json`, frozen so that old reports do not drift. Refreeze with `python -m pipeline baselines <months>` and then rebuild.
+
+## Safety
+
+A diverted flight with no recorded landing may have been an accident. Such flights are counted but never ranked, narrated or given awards. Known incidents can also be listed by hand in `data/reference/exclusions.json`:
+
+```json
+{ "2026-01-15": ["XX123-AAA-BBB"] }
+```
+
+The data has no accident flag, so **that list needs a person**. The templates never give a reason for a gate return or diversion.
+
+## Changing it
+
+Edit the config, bump `version`, run the tests, refreeze the baselines and rebuild. If a published winner changes, its issue number stays with the date and the earlier flight is noted in `data/indexes/issues.json`.
