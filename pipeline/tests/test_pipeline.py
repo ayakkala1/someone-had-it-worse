@@ -298,3 +298,19 @@ def test_a_month_shared_by_workers_is_downloaded_once_first(monkeypatch):
     monkeypatch.setattr(bts.BTSProvider, "month", lambda self, y, m: log.append((y, m)))
     cli._run([("2026-10", {"a"}, False), ("2026-10", {"b"}, False), ("2026-09", {"c"}, False)], 4)
     assert log == [(2026, 10), "workers"]
+
+
+def test_excluded_flights_are_not_published():
+    listed = json.loads((build.DATA / "reference/exclusions.json").read_text())
+    assert listed and list(listed) == sorted(listed)
+    alltime = {(r[1], r[0]) for r in json.loads((build.DATA / "indexes/alltime.json").read_text())}
+    issued = json.loads((build.DATA / "indexes/issues.json").read_text())["issued"]
+    for date, ids in listed.items():
+        path = build.DATA / f"reports/{date.replace('-', '/')}.json"
+        if not path.exists(): continue
+        r = json.loads(path.read_text())
+        month = json.loads((build.DATA / f"indexes/halls/{date[:7]}.json").read_text())
+        shown = {r["winner"], issued[date]["id"], *r["flights"], *(h[0] for h in r["hall"]), *(a[1] for a in r["awards"]),
+                 *(h[0] for h in month[date])}
+        assert not shown & set(ids), date
+        assert not alltime & {(date, i) for i in ids}, date

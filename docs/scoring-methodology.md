@@ -46,7 +46,7 @@ A diverted flight with no recorded landing may have been an accident. Such fligh
 { "2026-01-15": ["XX123-AAA-BBB"] }
 ```
 
-The data has no accident flag, so **that list needs a person**. The templates never give a reason for a gate return or diversion.
+The data has no accident flag, so **that list needs a person**. The reason and source for each entry are in [`exclusions.md`](exclusions.md). The templates never give a reason for a gate return or diversion.
 
 ## Changing it
 

@@ -20,11 +20,10 @@ export const COMPONENT: Record<string, string> = {
 }
 
 function verdict(f: Flight): [string, string] {
-  if (f.rank == null || f.pct == null) return ['This flight is on file but not ranked.', 'Its outcome is not fully on record, and we do not guess.']
   const worse = f.worse ?? 0
   const second = worse === 0 ? 'Nobody had a worse day. Our condolences are sincere.' : worse === 1 ? 'Only one flight had a worse day.' : `${worse < 1000 ? 'Only ' : ''}${worse.toLocaleString()} flights had a worse day.`
   if (f.misery < 1) return ['You had a perfectly good flight.', worse > 0 ? `${worse.toLocaleString()} flights had it worse. You may tell people.` : second]
-  return [`You had it worse than ${pctText(f.pct)} of tracked flights that day.`, second]
+  return [`You had it worse than ${pctText(f.pct!)} of tracked flights that day.`, second]
 }
 
 /** Rank on a log ruler, so first and thousandth are both visible. */
@@ -78,6 +77,13 @@ export function FlightPage({ date, id, site }: { date: string; id: string; site:
     </Notice>
   )
   const { flight: f, report: r } = v.data
+  // Excluded flights and those with no recorded landing may have been serious: no score, jokes or share button.
+  if (f.rank == null || f.pct == null) return (
+    <Notice word="Not ranked" title="We do not rank this flight.">
+      <p>{code(f)}, {fullDate(r.date)}. Some flights are left out because their record is incomplete, or because something serious may have happened.</p>
+      <p><Link to="/find" className="text-amber underline underline-offset-4">Look up another flight</Link></p>
+    </Notice>
+  )
   const won = r.awards.filter(([, i]) => i === id), demo = r.kind === 'demonstration'
   const [a, b] = demo ? ['This flight is a demonstration.', 'Scored by the real index, ranked against invented company.'] : verdict(f)
   const line = deckLine(f.deck, context(f, r.date, air))
