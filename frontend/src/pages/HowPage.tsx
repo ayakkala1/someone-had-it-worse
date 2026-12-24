@@ -62,7 +62,7 @@ export function HowPage({ site }: { site: Site }) {
               'Count the same delay twice. Departure delay and the airline’s reasons are shown, but never scored on top of a late arrival.',
               'Guess. If a source did not record something, it contributes nothing, and the story leaves it out.',
               'Explain. The record says a flight came back to the gate. It does not say why, so neither do we.',
-              'Joke about accidents. A diverted flight with no recorded landing is left out of the rankings altogether.',
+              'Joke about accidents. If a flight has no recorded landing, or its aircraft then stopped flying for days, we leave it out of the rankings. Most of those were probably only maintenance. We would rather miss the joke.',
               'Substitute. A missing day stays missing.'].map((t) => <li key={t} className="flex gap-3"><svg viewBox="0 0 20 20" className="mt-1.5 h-4 w-4 shrink-0" aria-hidden><path d="m3 3 14 14M17 3 3 17" stroke="#D94335" strokeWidth="5" /></svg><span>{t}</span></li>)}</ul></div>
           <div className="space-y-4 text-lg"><h2 className="text-5xl uppercase">Where it comes from</h2>
             <p>Airlines report every domestic flight to the US Department of Transportation: gate times, wheels up, wheels down, gate returns, diversions and cancellations. We score all of them, about 22,000 a day.</p>

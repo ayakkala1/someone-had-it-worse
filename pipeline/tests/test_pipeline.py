@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pipeline import cli
+from pipeline import accidents, cli
 from pipeline.awards.engine import give
 from pipeline.providers import aeroapi, bts, faa
 from pipeline.providers.base import ProviderUnavailable
@@ -123,6 +123,86 @@ def test_diversion_with_no_recorded_landing_is_never_ranked():
     assert list(rankable(df)) == [False, True]
     p = build.prepare(df, BASE, {})
     assert np.isnan(p["rank"].iloc[0]) and p["rank"].iloc[1] == 1
+
+
+def month(*fs, days=30):
+    """`fs`, plus an unrelated aircraft flying daily so the table spans the month."""
+    return table(*fs, *[flight(date=f"2026-10-{d:02d}", flight=900, tail="OTHER") for d in range(1, days + 1)])
+
+
+def held(*fs, after=None, days=30):
+    return [bool(w) for w in accidents.hold(month(*fs, days=days), after)[:len(fs)]]
+
+
+DIVERTED = dict(diverted=True, div_airports="PHL", arr_delay=None)
+
+
+def test_landed_accidents_are_held_when_the_aircraft_goes_quiet():
+    # The shapes of WN1380 (2018), AA1006 (2025) and UA2477 (2024) in BTS.
+    assert held(flight(tail="N1", **DIVERTED)) == [True]
+    assert held(flight(tail="N1", diverted=True, div_reached=True, div_airports="DEN", arr_delay=600)) == [True]
+    assert held(flight(tail="N1", arr_delay=-23)) == [True]
+
+
+def test_an_aircraft_back_at_work_is_fair_game():
+    back = lambda d: flight(date=f"2026-10-{d:02d}", flight=2, tail="N1")  # noqa: E731
+    later = flight(date="2026-10-29", flight=3, tail="N1")
+    assert held(flight(tail="N1", **DIVERTED), back(6))[0] is False
+    assert held(flight(tail="N1", **DIVERTED), back(9))[0] is True      # 4 days: too long after trouble
+    assert held(flight(tail="N1"), back(9))[0] is False                 # but not after a normal flight
+    assert held(flight(tail="N1"), back(12), later)[0] is True
+
+
+def test_a_cancelled_flight_does_not_prove_the_aircraft_is_back():
+    assert held(flight(tail="N1", **DIVERTED), flight(date="2026-10-06", flight=2, tail="N1", cancelled=True))[0] is True
+
+
+def test_plain_cancellations_are_not_held():
+    assert held(flight(tail="N1", cancelled=True)) == [False]
+
+
+def test_other_legs_and_knock_on_cancellations_are_held_too():
+    assert held(flight(tail="N1", **DIVERTED), flight(origin="BBB", dest="CCC", tail="N2", cancelled=True),
+                flight(flight=7, sched_dep=900, tail="N1", cancelled=True), flight(flight=8, tail="N3", cancelled=True)) == [True, True, True, False]
+
+
+def test_month_end_waits_for_the_next_month():
+    last, calm = flight(date="2026-10-30", tail="N1", **DIVERTED), flight(date="2026-10-30", flight=2, tail="N2")
+    assert held(last, calm) == [True, False]
+    november = table(flight(date="2026-11-01", tail="N1"), flight(date="2026-11-20", tail="N2"))
+    assert held(last, calm, after=november) == [False, True]
+
+
+def test_trouble_without_a_tail_number_is_held():
+    assert held(flight(**DIVERTED), flight(flight=2)) == [True, False]
+
+
+def test_held_flights_get_no_jokes_and_go_to_review(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "DATA", tmp_path); monkeypatch.setattr(build, "REVIEW", tmp_path / "review/held.json")
+    base = {**BASE, "p": [0, 100], "misery": [0, 100]}
+    cov = aeroapi.Coverage("t", "", "historical", "t")
+    day = table(flight(flight=1, arr_delay=900, held="quiet"), flight(flight=2, arr_delay=100), flight(flight=3, held="quiet"))
+    day = pd.concat([day] + [table(flight(flight=n, arr_delay=50)) for n in range(10, 20)], ignore_index=True)
+    r = build.build_day(day, cov, base, {}, True)
+    assert r["winner"] == "AA2-AAA-BBB" and "AA1-AAA-BBB" not in r["flights"]
+    assert r["held"] == {"AA1-AAA-BBB": "quiet"}            # AA3 would never have been published
+    rec = json.loads((tmp_path / "lookup/2026-10-05/AA-1.json").read_text())["AA1-AAA-BBB"]
+    got = dict(zip(build.FIELDS, rec))
+    assert got["rank"] is None and got["deck"] is None and got["tl"] == got["px"] == []
+    build.publish([r])
+    assert "held" not in json.loads(build.report_path("2026-10-05").read_text())
+    assert json.loads(build.REVIEW.read_text()) == {"2026-10-05": {"AA1-AAA-BBB": "quiet"}}
+
+    # A person can release it, and the review list empties.
+    build.dump(tmp_path / "reference/cleared.json", {"2026-10-05": ["AA1-AAA-BBB"]})
+    r = build.build_day(day, cov, base, {}, False)
+    assert r["winner"] == "AA1-AAA-BBB" and r["held"] == {}
+    build.publish([r])
+    assert json.loads(build.REVIEW.read_text()) == {}
+
+    # The exclusions list always wins.
+    build.dump(tmp_path / "reference/exclusions.json", {"2026-10-05": ["AA1-AAA-BBB"]})
+    assert build.build_day(day, cov, base, {}, False)["winner"] == "AA2-AAA-BBB"
 
 
 # --- BTS normalisation --------------------------------------------------------
@@ -297,4 +377,15 @@ def test_a_month_shared_by_workers_is_downloaded_once_first(monkeypatch):
     monkeypatch.setattr(cli, "ProcessPoolExecutor", Pool)
     monkeypatch.setattr(bts.BTSProvider, "month", lambda self, y, m: log.append((y, m)))
     cli._run([("2026-10", {"a"}, False), ("2026-10", {"b"}, False), ("2026-09", {"c"}, False)], 4)
-    assert log == [(2026, 10), "workers"]
+    assert log == [(2026, 10), (2026, 11), "workers"]     # November shows what October's aircraft did next
+
+
+def test_auto_rechecks_the_end_of_the_last_month(monkeypatch):
+    jobs = []
+    monkeypatch.setattr(cli.build, "_load", lambda *a: {"latest": "2026-10-31"})
+    monkeypatch.setattr(bts.BTSProvider, "published", staticmethod(lambda y, m: (y, m) == (2026, 11)))
+    monkeypatch.setattr(cli, "_run", lambda j, w: jobs.extend(j) or [])
+    monkeypatch.setattr(cli.build, "publish", lambda rs: None)
+    monkeypatch.setattr(cli, "Date", type("D", (), {"today": staticmethod(lambda: __import__("datetime").date(2027, 1, 5))}))
+    cli.main(["auto"])
+    assert jobs == [("2026-10", set(), {f"2026-10-{d}" for d in range(25, 32)}), ("2026-11", set(), True)]

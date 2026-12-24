@@ -19,6 +19,7 @@ from . import baselines
 from .ledger import Ledger
 
 DATA = Path("data")
+REVIEW = DATA / "review/held.json"      # for people; the site build does not copy it
 SHARDS = 8          # per airline per day; keeps one lookup under ~100 KB
 ALL_TIME = 25
 
@@ -57,9 +58,9 @@ def later_but_sooner(df: pd.DataFrame) -> np.ndarray:
     return out
 
 
-def excluded_ids(date: str) -> set[str]:
-    """Hand-maintained list: accidents and serious incidents are never material."""
-    return set(_load(DATA / "reference/exclusions.json", {}).get(date, []))
+def listed_ids(name: str, date: str) -> set[str]:
+    """Hand-maintained lists. `exclusions` always holds a flight; `cleared` overrules the detector."""
+    return set(_load(DATA / f"reference/{name}.json", {}).get(date, []))
 
 
 def prepare(df: pd.DataFrame, base: dict, drives: dict) -> pd.DataFrame:
@@ -74,7 +75,10 @@ def prepare(df: pd.DataFrame, base: dict, drives: dict) -> pd.DataFrame:
     df["id"] = ids
     df["misery"], sev = score(df, base["typical_taxi"])
     df[[f"sev_{k}" for k in COMPONENTS]] = sev
-    df["ok"] = rankable(df) & ~df["id"].isin(excluded_ids(df["date"].iloc[0]))
+    date = df["date"].iloc[0]
+    df.loc[df["id"].isin(listed_ids("cleared", date)), "held"] = ""
+    df.loc[df["id"].isin(listed_ids("exclusions", date)), "held"] = "listed in exclusions.json"
+    df["ok"] = rankable(df) & (df["held"] == "")
     df["rank"] = rank(df["misery"], df["ok"])
     df["worse"] = df["rank"] - 1
     n = int(df["ok"].sum())
@@ -125,13 +129,16 @@ def status(r) -> str:
     return "DELAYED" if late > 15 else "EARLY" if late <= -15 else "ON TIME"
 
 
+def featured(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
+    return df.sort_values(["misery", "id"], ascending=[False, True]).head(10), give(df)
+
+
 def build_day(df: pd.DataFrame, cov: Coverage, base: dict, drives: dict, lookup: bool) -> dict:
     """Pure with respect to indexes: safe to run days in parallel. Issue numbers come later."""
     df = prepare(df, base, drives)
     date = df["date"].iloc[0]
     good = df[df["ok"]]
-    top = good.sort_values(["misery", "id"], ascending=[False, True]).head(10)
-    awards = give(good)
+    top, awards = featured(good)
     wanted = list(dict.fromkeys(list(top["id"]) + [a["id"] for a in awards]))
     rows = {r["id"]: r for r in good[good["id"].isin(wanted)].to_dict("records")}
     done = df["arr_delay"].notna() & ~df["diverted"]
@@ -152,6 +159,11 @@ def build_day(df: pd.DataFrame, cov: Coverage, base: dict, drives: dict, lookup:
         "awards": [[a["key"], a["id"], a["metric"]] for a in awards],
         "flights": {i: record(facts(rows[i]), base, True) for i in wanted},
     }
+    # Only the held flights that would have been published are worth a person's time.
+    # publish() moves these out of the report.
+    maybe, prizes = featured(df[rankable(df)])
+    would = set(maybe["id"]) | {a["id"] for a in prizes}
+    report["held"] = {r["id"]: r["held"] for r in df[(df["held"] != "") & df["id"].isin(would)].to_dict("records")}
     if lookup:
         out = DATA / "lookup" / date
         shutil.rmtree(out, ignore_errors=True)
@@ -174,9 +186,14 @@ def publish(reports: list[dict]) -> None:
     ledger = Ledger(DATA / "indexes/issues.json")
     dates = {r[0]: r for r in _load(DATA / "indexes/dates.json", [])}
     halls: dict[str, dict] = {}
+    review = _load(REVIEW, {})
     for r in sorted(reports, key=lambda r: r["date"]):
         date, w = r["date"], r["winner"]
         r["issue"] = ledger.issue(date, w)
+        held = r.pop("held", {})
+        review.pop(date, None)
+        if held:
+            review[date] = held
         dump(report_path(date), r)
         f = r["flights"][w]
         dates[date] = [date, r["issue"], w, f["arr_delay"], r["hall"][0][5], f["misery"],
@@ -186,6 +203,8 @@ def publish(reports: list[dict]) -> None:
             halls[month] = _load(DATA / f"indexes/halls/{month}.json", {})
         halls[month][date] = r["hall"]
     ledger.save()
+    REVIEW.parent.mkdir(parents=True, exist_ok=True)
+    REVIEW.write_text(json.dumps(dict(sorted(review.items())), indent=1) + "\n")
     for month, h in halls.items():
         dump(DATA / f"indexes/halls/{month}.json", dict(sorted(h.items())))
     dump(DATA / "indexes/dates.json", [dates[d] for d in sorted(dates)])

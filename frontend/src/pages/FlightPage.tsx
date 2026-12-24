@@ -19,8 +19,9 @@ export const COMPONENT: Record<string, string> = {
   overnight: 'Losing the night', revisions: 'Changing estimates', cancelled: 'Cancellation', stranded: 'Never arriving',
 }
 
+/** Unranked flights may have been accidents, so the page keeps to the bare record: no score, no jokes, no sharing. */
 function verdict(f: Flight): [string, string] {
-  if (f.rank == null || f.pct == null) return ['This flight is on file but not ranked.', 'Its outcome is not fully on record, and we do not guess.']
+  if (f.rank == null || f.pct == null) return ['This flight is on file but not ranked.', 'Its record is incomplete, or unusual enough that we would rather not joke about it.']
   const worse = f.worse ?? 0
   const second = worse === 0 ? 'Nobody had a worse day. Our condolences are sincere.' : worse === 1 ? 'Only one flight had a worse day.' : `${worse < 1000 ? 'Only ' : ''}${worse.toLocaleString()} flights had a worse day.`
   if (f.misery < 1) return ['You had a perfectly good flight.', worse > 0 ? `${worse.toLocaleString()} flights had it worse. You may tell people.` : second]
@@ -88,16 +89,16 @@ export function FlightPage({ date, id, site }: { date: string; id: string; site:
         <p className="mt-5 font-semibold text-dim"><Link to={demo ? '/report/demo' : `/report/${r.date}`} className="underline underline-offset-4">{fullDate(r.date)}</Link>{demo && ', demonstration data'}</p>
         <div className="mt-6 grid items-end gap-x-16 gap-y-8 lg:grid-cols-[1fr_24rem]">
         <h1 className="max-w-[20ch] text-[clamp(2.75rem,7vw,6rem)] uppercase">{a}</h1>
-          <div className="max-w-sm"><p className="label mb-2 text-dim">Misery index</p><FlapWord text={index1(f.misery).padStart(4)} cols={4} ink="var(--color-amber)" /><span className="sr-only">{index1(f.misery)} out of 100</span></div>
+          {f.rank != null && <div className="max-w-sm"><p className="label mb-2 text-dim">Misery index</p><FlapWord text={index1(f.misery).padStart(4)} cols={4} ink="var(--color-amber)" /><span className="sr-only">{index1(f.misery)} out of 100</span></div>}
         </div>
         <p className="mt-4 text-xl sm:text-2xl">{b}</p>
-        <div className="mb-14 mt-8"><ShareButton label={f.misery < 1 ? 'Share my good fortune' : 'Share my suffering'} className="btn btn-amber min-h-16 px-8 text-3xl sm:text-4xl" image={{ id, f, air, date: r.date, kind: r.kind, issue: r.winner === id ? r.issue : undefined, total: r.stats.ranked, line }} path={`/flight/${date}/${id}`} /></div>
+        <div className="mb-14 mt-8">{f.rank != null && <ShareButton label={f.misery < 1 ? 'Share my good fortune' : 'Share my suffering'} className="btn btn-amber min-h-16 px-8 text-3xl sm:text-4xl" image={{ id, f, air, date: r.date, kind: r.kind, issue: r.winner === id ? r.issue : undefined, total: r.stats.ranked, line }} path={`/flight/${date}/${id}`} />}</div>
         <BoardingPass id={id} f={f} air={air} date={r.date} kind={r.kind} issue={r.winner === id ? r.issue : undefined} total={r.stats.ranked} />
         {won.length > 0 && <div className="mt-14"><h2 className="text-4xl uppercase">Decorated for its service</h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{won.map(([k, , m]) => <li key={k} className="tag flex items-center gap-5 bg-amber px-5 py-5 text-terminal"><Picto name={k} className="w-12 shrink-0" style={{ '--bg': '#FFB000' } as React.CSSProperties} /><div className="pr-6"><p className="sign text-3xl uppercase">{AWARD[k][0]}</p><p className="mt-1 text-sm font-semibold">{m}</p></div></li>)}</ul></div>}
       </div>
     </section>
-    <Score f={f} report={r} />
+    {f.rank != null && <Score f={f} report={r} />}
     <Timeline f={f} date={r.date} air={air} reported={r.winner === id ? r.reported : undefined} demo={demo} title={f.misery < 5 ? 'A series of events' : undefined} />
     <Perspective f={f} date={r.date} air={air} />
   </>
