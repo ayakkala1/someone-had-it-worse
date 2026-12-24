@@ -1,0 +1,57 @@
+# Security scans on every push to main and every PR. Kept apart from publish.yml so a finding
+# never stops the scheduled data refresh.
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan the whole history
+      - run: >
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
+          git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+
+  semgrep:
+    name: Code scan (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: >
+          semgrep scan --metrics=off --error
+          --config p/typescript --config p/javascript --config p/react --config p/python --config p/secrets
+          --exclude node_modules --exclude dist --exclude docs --exclude data
+
+  audit:
+    name: Dependency audit (npm, pip)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.14" }
+      - run: npm audit --audit-level=high
+        working-directory: frontend
+      # pip-audit has no severity threshold: any known vulnerability fails.
+      - if: always()
+        run: pipx run pip-audit -r requirements.txt
