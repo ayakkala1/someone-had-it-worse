@@ -9,7 +9,8 @@ from __future__ import annotations
 import pandas as pd
 
 TEXT = ["date", "airline", "operator", "origin", "dest", "origin_city", "dest_city",
-        "cancel_code", "tail"]
+        "cancel_code", "tail",
+        "held"]                 # why this flight is kept out of the jokes, if it is (accidents.py)
 NUMBER = [
     "flight",
     "sched_dep", "dep", "wheels_off", "wheels_on", "arr", "sched_arr",
