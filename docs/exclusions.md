@@ -2,7 +2,7 @@
 
 Flights listed in [`data/reference/exclusions.json`](../data/reference/exclusions.json) are never ranked, narrated or given awards. This page records why each one is there.
 
-A flight is listed when a published source ties it, on that date, to an accident, injury, death, serious medical emergency, security incident or dangerous event. Ordinary weather, crew, maintenance and air traffic delays are not reasons. Names are left out.
+Except for the three under [Unconfirmed](#unconfirmed), a flight is listed when a published source ties it, on that date, to an accident, injury, death, serious medical emergency, security incident or dangerous event. Ordinary weather, crew, maintenance and air traffic delays are not reasons. Names are left out.
 
 The date is the scheduled local departure date in the BTS record, which can differ by a day from the date in a source. The ID is the marketing airline and flight number, origin and destination.
 
@@ -179,6 +179,16 @@ The list covers January 1 to October 31, 2026. It is only as complete as public 
 | 2026-10-28 | `UA1372-SEA-SFO` | A cabin odour; an emergency was declared. | [aerocorner.com](https://aerocorner.com/news/united-ua1372-seattle-san-francisco-cabin-odor-emergency/) |
 | 2026-10-29 | `DL2295-MSP-FAR` | An impact on takeoff and unreliable airspeed readings; the aircraft returned. | [aeroinside.com](https://www.aeroinside.com/22320/delta-a320-at-minneapolis-on-oct-29th-2026-a-little-thud-on-takeoff-airspeed-issues) |
 | 2026-10-31 | `DL1264-ORD-ATL` | Fumes in the cockpit. | [aeroinside.com](https://www.aeroinside.com/22319/delta-b739-at-atlanta-on-oct-31st-2026-fumes-in-cockpit) |
+
+## Unconfirmed
+
+Removed as a precaution. Each was a daily winner, and the only reports of an incident come from low-quality travel sites with no named source. Nothing here is established.
+
+| Date | Flight | What was reported | Source |
+|---|---|---|---|
+| 2026-05-05 | `UA2123-DEN-SFO` | A technical problem and an emergency landing at Salt Lake City. | [travelandtourworld.com](https://www.travelandtourworld.com/news/article/united-airlines-boeing-737-800-flight-ua2123-from-denver-to-san-francisco-makes-emergency-landing-at-salt-lake-city-international-airport-utah-latest-update-is-here/) |
+| 2026-06-02 | `AA2613-SLC-DFW` | An emergency landing at Wichita, with no cause given. | [travelandtourworld.com](https://www.travelandtourworld.com/news/article/rbvc6mnlk83h/) |
+| 2026-06-26 | `UA5078-DEN-BFF` | A technical problem and a return to Denver. | [travelandtourworld.com](https://www.travelandtourworld.com/news/article/9khf8yj7jow5/) |
 
 [^1]: The article gives no calendar date. The BTS record for this Friday shows the matching gate return and a security delay of nearly 12 hours.
 [^2]: The reports describe a Nashville-bound Southwest flight without its number. This is the only one that evening with a long gate return and a security delay in the BTS record.
