@@ -31,6 +31,9 @@ export interface Report {
   reported?: [clock: string, title: string, caption: string][]
 }
 
+/** Mirrors pipeline/diversions.py. `al` is the airline that flew it, which may not be the one on the ticket. */
+export interface Diversion { al: string; fl: number; o: string; to: string; at: string; off: number; landed: number; onward_off: Num; onward_on: Num }
+export interface Diversions { date: string; source: string; source_url: string; seen: number; checked: number; flights: Diversion[] }
 export type DateRow = [date: string, issue: number, id: string, delay: Num, status: Status, misery: number, analyzed: number, deck: [string, number]]
 export interface Meta { current: string | null; first: string; latest: string; lookup: string[]; shards: number; fields: (keyof Flight)[]; scoring: Scoring }
 export interface Scoring {

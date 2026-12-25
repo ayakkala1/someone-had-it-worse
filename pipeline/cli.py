@@ -5,6 +5,7 @@
   auto                          build any BTS month published since the last report
   lookup --days 31              rebuild the flight lookup for the newest days
   live                          snapshot FAA airport conditions
+  diversions [2026-12-22]       diverted flights from aircraft tracks, newest day by default
   current 2026-12-22            partial report through AeroAPI, if configured
   baselines 2026-01 ...         refreeze historical baselines
 """
@@ -13,7 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date as Date
+from datetime import date as Date, datetime, timezone
 from pathlib import Path
 
 from . import accidents
@@ -74,11 +75,12 @@ def _next(ym):
 
 def main(argv=None):
     a = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("command", choices=["demo", "month", "auto", "lookup", "live", "current", "baselines"])
+    a.add_argument("command", choices=["demo", "month", "auto", "lookup", "live", "diversions", "current", "baselines"])
     a.add_argument("when", nargs="*")
     a.add_argument("--lookup", action="store_true")
     a.add_argument("--days", type=int, default=31)
     a.add_argument("--workers", type=int, default=4)
+    a.add_argument("--history", type=int, default=0, help="extra earlier days of tracks to download, 3.5 GB each")
     x = a.parse_args(argv)
 
     if x.command == "demo":
@@ -120,6 +122,19 @@ def main(argv=None):
         snap = faa.fetch()
         build.dump(build.DATA / "live/conditions.json", snap)
         print(f"live: {len(snap['rows'])} conditions")
+    elif x.command == "diversions":
+        from . import diversions
+        from .providers.adsblol import Tracks
+        path, tracks = build.DATA / "live/diversions.json", Tracks(workers=x.workers)
+        # A US day ends in the next UTC day's file, so the newest complete one is two days back at most hours.
+        now = datetime.now(timezone.utc).date().isoformat()
+        for d in x.when or [diversions.shift(now, -n) for n in (2, 3)]:
+            try:
+                r = diversions.build(tracks, d, x.history)
+            except ProviderUnavailable as e:
+                print(f"skipped: {e}"); continue
+            build.dump(path, r)
+            print(f"diversions: {len(r['flights'])} on {d}, from {r['checked']} flights with a known route"); break
     elif x.command == "current":
         from .providers.aeroapi import AeroAPIProvider
         if (build._load(build.DATA / "live/current.json", None) or {}).get("date") == x.when[0]:
