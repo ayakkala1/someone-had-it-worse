@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pipeline import accidents, cli
+from pipeline import accidents, cli, ntsb
 from pipeline.awards.engine import give
 from pipeline.providers import aeroapi, bts, faa
 from pipeline.providers.base import ProviderUnavailable
@@ -382,7 +382,9 @@ def test_a_month_shared_by_workers_is_downloaded_once_first(monkeypatch):
 
 def test_auto_rechecks_the_end_of_the_last_month(monkeypatch):
     jobs = []
-    monkeypatch.setattr(cli.build, "_load", lambda *a: {"latest": "2026-10-31"})
+    monkeypatch.setattr(cli.build, "_load", lambda p, d: {"latest": "2026-10-31"} if p.stem == "meta" else d)
+    monkeypatch.setattr(ntsb, "latest", lambda ym: ntsb.load())
+    monkeypatch.setattr(ntsb, "save", lambda d: None)
     monkeypatch.setattr(bts.BTSProvider, "published", staticmethod(lambda y, m: (y, m) == (2026, 11)))
     monkeypatch.setattr(cli, "_run", lambda j, w: jobs.extend(j) or [])
     monkeypatch.setattr(cli.build, "publish", lambda rs: None)
@@ -405,3 +407,95 @@ def test_excluded_flights_are_not_published():
                  *(h[0] for h in month[date])}
         assert not shown & set(ids), date
         assert not alltime & {(date, i) for i in ids}, date
+
+
+def _legs():
+    leg = lambda date, n, o, d, tail: dict(date=date, airline="UA", flight=n, origin=o, dest=d, tail=tail)  # noqa: E731
+    return pd.DataFrame([leg("2026-03-01", 1, "AAA", "BBB", "N1"), leg("2026-03-02", 2, "BBB", "CCC", "N1"),
+                         leg("2026-03-03", 3, "CCC", "DDD", "N1"), leg("2026-03-05", 4, "DDD", "EEE", "N1"),
+                         leg("2026-03-02", 5, "AAA", "CCC", "N2")])
+
+
+def test_every_flight_near_an_ntsb_case_is_held_until_one_is_named():
+    cases = [["2026-03-02", "N1", "DCA26LA001"]]
+    why = ntsb.hold(_legs(), cases, {})
+    assert list(why != "") == [True, True, True, False, False] and "DCA26LA001" in why[1]
+    assert not (ntsb.hold(_legs(), cases, {"2026-03-02": ["UA2-BBB-CCC"]}) != "").any()     # exclusions.json holds that one
+    assert (ntsb.hold(_legs(), cases, {"2026-03-02": ["UA5-AAA-CCC"]}) != "").sum() == 3    # that was another aircraft
+
+
+def _tables(**renamed):
+    e = pd.DataFrame({"ev_id": ["1", "2", "3"], "ntsb_no": ["A", "B", "C"],
+                      "ev_date": ["03/02/26 00:00:00", "03/09/26 00:00:00", "11/30/26 00:00:00"]})
+    a = pd.DataFrame({"ev_id": ["1", "2", "3"], "regis_no": ["n1 ", "N2", "N3"], "far_part": ["121", "091", None]})
+    return e.rename(columns=renamed), a
+
+
+def test_ntsb_tables_are_reduced_to_airline_cases():
+    assert ntsb.parse(*_tables()) == {"through": "2026-11-30", "records": [["2026-03-02", "N1", "A"], ["2026-11-30", "N3", "C"]]}
+    with pytest.raises(ProviderUnavailable):
+        ntsb.parse(*_tables(ev_date="renamed"))
+
+
+def test_a_month_waits_until_ntsb_covers_it(monkeypatch):
+    def down(): raise ProviderUnavailable("down")
+    monkeypatch.setattr(ntsb, "load", lambda: {"through": "2026-11-30", "records": []})
+    monkeypatch.setattr(ntsb, "fetch", down)
+    assert ntsb.latest("2026-10")["through"] == "2026-11-30"        # the saved copy is new enough
+    with pytest.raises(ProviderUnavailable): ntsb.latest("2026-11")
+    monkeypatch.setattr(ntsb, "fetch", lambda: {"through": "2026-12-13", "records": []})
+    with pytest.raises(ProviderUnavailable): ntsb.latest("2026-11")
+    monkeypatch.setattr(ntsb, "fetch", lambda: {"through": "2026-12-14", "records": []})
+    assert ntsb.latest("2026-11")
+
+
+def test_a_damaged_download_is_retried_then_refused(monkeypatch, tmp_path):
+    tries = []
+
+    class Cut:
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def raise_for_status(self): pass
+        def iter_content(self, n): tries.append(1); return [b"PK half a file"]
+
+    monkeypatch.setattr(ntsb.requests, "get", lambda *a, **k: Cut())
+    monkeypatch.setattr(ntsb.time, "sleep", lambda s: None)
+    with pytest.raises(ProviderUnavailable): ntsb._download(tmp_path / "x.zip")
+    assert len(tries) == ntsb.TRIES
+
+
+def _auto(monkeypatch, latest):
+    log = {"jobs": [], "published": 0, "saved": []}
+    files = {"meta": {"latest": "2026-10-31"}, "dates": [["2026-03-01"], ["2026-03-02"], ["2026-10-31"]]}
+    monkeypatch.setattr(cli.build, "_load", lambda p, d: files.get(p.stem, d))
+    monkeypatch.setattr(bts.BTSProvider, "published", staticmethod(lambda y, m: (y, m) == (2026, 11)))
+    monkeypatch.setattr(cli, "Date", type("D", (), {"today": staticmethod(lambda: __import__("datetime").date(2027, 1, 5))}))
+    monkeypatch.setattr(ntsb, "load", lambda: {"through": "2026-11-30", "records": [["2026-10-31", "N9", "OLD"]]})
+    monkeypatch.setattr(ntsb, "save", lambda d: log["saved"].append(d["through"]))
+    monkeypatch.setattr(ntsb, "latest", latest)
+    monkeypatch.setattr(cli, "_run", lambda j, w: log["jobs"].extend(j) or [])
+    monkeypatch.setattr(cli.build, "publish", lambda rs: log.update(published=1))
+    return log
+
+
+def test_nothing_is_published_when_ntsb_cannot_be_checked(monkeypatch):
+    def down(ym): raise ProviderUnavailable("down")
+    log = _auto(monkeypatch, down)
+    with pytest.raises(SystemExit, match="2026-11 not published"): cli.main(["auto"])
+    assert log == {"jobs": [], "published": 0, "saved": []}
+
+
+def test_newly_filed_cases_recheck_published_days(monkeypatch):
+    new = {"through": "2026-12-31", "records": [["2026-03-02", "N1", "NEW"], ["2026-10-31", "N9", "OLD"]]}
+    log = _auto(monkeypatch, lambda ym: new)
+    cli.main(["auto"])
+    assert log["jobs"][0] == ("2026-03", set(), {"2026-03-01", "2026-03-02"}) and log["jobs"][-1] == ("2026-11", set(), True)
+    assert log["published"] and log["saved"] == ["2026-12-31"]
+
+
+def test_a_failed_build_keeps_the_old_ntsb_copy(monkeypatch):
+    log = _auto(monkeypatch, lambda ym: {"through": "2026-12-31", "records": []})
+    def broken(*a): raise RuntimeError("broken")
+    monkeypatch.setattr(cli, "_run", broken)
+    with pytest.raises(RuntimeError): cli.main(["auto"])
+    assert log["saved"] == ["2026-12-31", "2026-11-30"] and not log["published"]

@@ -68,6 +68,7 @@ The list covers January 1 to October 31, 2026. It was also matched, by tail numb
 | 2026-04-07 | `DL2041-ORD-SEA` | Loss of cabin pressure. | [aeroinside.com](https://www.aeroinside.com/21705/delta-b738-at-chicago-on-apr-7th-2026-loss-of-cabin-pressure) |
 | 2026-04-07 | `UA6321-IAD-SAV` | One engine was shut down in flight. | [aeroinside.com](https://www.aeroinside.com/21706/mesa-e175-at-washington-on-apr-7th-2026-engine-shut-down-in-flight) |
 | 2026-04-08 | `F93216-LAX-ATL` | Near collision with service vehicles while taxiing. No injuries were reported. | [abc7.com](https://abc7.com/post/lax-close-call-frontier-airlines-plane-2-trucks-collide-tarmac/18866736/) |
+| 2026-04-08 | `WN3171-MCO-PBI` | An operational incident near Orlando under NTSB investigation; no details published yet. [^4] | NTSB [OPS26LA036](https://data.ntsb.gov/avdata) |
 | 2026-04-08 | `WN3193-MCO-RSW` | An operational incident near Orlando under NTSB investigation; no details published yet. [^4] | NTSB [OPS26LA036](https://data.ntsb.gov/avdata) |
 | 2026-04-08 | `WN568-LAS-RNO` | The captain was injured by cockpit equipment. | [aeroinside.com](https://www.aeroinside.com/21743/southwest-b737-at-las-vegas-on-apr-8th-2026-hud-takes-captain-down) |
 | 2026-04-13 | `AA1429-PHX-MIA` | A galley oven problem in flight; the aircraft diverted. | [aeroinside.com](https://www.aeroinside.com/21725/american-a21n-near-tucson-on-apr-13th-2026-unruly-oven) |

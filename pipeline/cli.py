@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date as Date
 from pathlib import Path
 
-from . import accidents
+from . import accidents, ntsb
 from .providers.base import ProviderUnavailable
 from .providers.bts import BTSProvider
 from .reporting import baselines, build
@@ -41,7 +41,9 @@ def _month_job(job):
     p = BTSProvider()
     df, base, drives = p.month(y, m), baselines.load(), _drives()
     # Judged on whole months, because the evidence is what each aircraft did next.
-    df = df.assign(held=accidents.hold(df, _month_after(ym)))
+    held = accidents.hold(df, _month_after(ym))
+    known = ntsb.hold(df, ntsb.load()["records"], build._load(build.DATA / "reference/exclusions.json", {}))
+    df = df.assign(held=held.where(known == "", known))
     out = []
     for d, day in df.groupby("date"):
         if reports is True or d in (reports or ()) or d in lookup_dates:
@@ -60,6 +62,28 @@ def _run(jobs, workers):
             if ym in {j[0] for j in jobs}: raise
     with ProcessPoolExecutor(max_workers=min(workers, len(jobs)) or 1) as ex:
         return [r for rs in ex.map(_month_job, jobs) for r in rs]
+
+
+def _publish(jobs, workers):
+    """Build and publish, but only once NTSB has been checked. Raises if it cannot be."""
+    before = ntsb.load()
+    now = ntsb.latest(max(j[0] for j in jobs))
+    # Cases filed since the last check can concern days that are already published.
+    old = {tuple(r) for r in before["records"]}
+    published = {r[0] for r in build._load(build.DATA / "indexes/dates.json", [])}
+    again = {d for r in now["records"] if tuple(r) not in old for d in ntsb.near(r[0])} & published
+    todo = {ym: (look, days) for ym, look, days in jobs}
+    for d in sorted(again):
+        look, days = todo.get(d[:7], (set(), set()))
+        todo[d[:7]] = (look, days if days is True else days | {d})
+    ntsb.save(now)
+    try:
+        reports = _run([(ym, *todo[ym]) for ym in sorted(todo)], workers)
+        build.publish(reports)
+    except BaseException:
+        ntsb.save(before)       # so the next run still sees these cases as new
+        raise
+    return reports
 
 
 def _days(yms):
@@ -90,8 +114,7 @@ def main(argv=None):
         build.dump(build.DATA / "reports/demo.json", r)
         print("demo:", r["winner"], r["hall"][0][6])
     elif x.command == "month":
-        rs = _run([(ym, set(_days([ym])) if x.lookup else set(), True) for ym in x.when], x.workers)
-        build.publish(rs)
+        rs = _publish([(ym, set(_days([ym])) if x.lookup else set(), True) for ym in x.when], x.workers)
         print(f"{len(rs)} reports")
     elif x.command == "auto":
         meta = build._load(build.DATA / "indexes/meta.json", {})
@@ -102,7 +125,10 @@ def main(argv=None):
         if new:
             # The new month shows what became of aircraft at the end of the last one.
             recheck = set(_days([last])[-accidents.QUIET:])
-            build.publish(_run([(last, set(), recheck)] + [(m, set(), True) for m in new], x.workers))
+            try:
+                _publish([(last, set(), recheck)] + [(m, set(), True) for m in new], x.workers)
+            except ProviderUnavailable as e:
+                raise SystemExit(f"::error::{', '.join(new)} not published: {e}")
         print("new months:", ", ".join(new) or f"none; {ym} is not published yet")
     elif x.command == "lookup":
         want = [r[0] for r in build._load(build.DATA / "indexes/dates.json", [])][-x.days:]

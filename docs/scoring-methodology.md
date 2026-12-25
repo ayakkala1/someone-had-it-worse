@@ -59,7 +59,11 @@ In the last days of the newest month, nobody can see what happened next. Diverte
 
 Held flights that would have made the page are listed with reasons in `data/review/held.json`, which the site does not serve. To release one, add it to `data/reference/cleared.json`, in the same form as the exclusions, and rebuild the month. If a flight is on both lists it stays held.
 
-**This does not replace a person.** Holding a flight is not a finding: most are routine maintenance. It misses aircraft that were repaired quickly, and AeroAPI reports cover one day, so nothing can be seen there. BTS also leaves some accident flights out entirely, such as AS1282 on January 5, 2024. The templates never give a reason for a gate return or diversion.
+Before a new month is published, `pipeline/ntsb.py` also downloads the NTSB accident database and matches it by tail number and date. NTSB rarely names the flight, so every flight that aircraft made within a day is held. Once a person adds the right flight to the exclusions, only that one stays held. Cases filed since the last check are applied to days already published.
+
+If the database cannot be downloaded, or does not yet run to 14 days past the end of the month, **the month is not published**. The site keeps its latest reports, and the workflow tries again on its next run. Reading the database needs `mdbtools` (`brew install mdbtools` or `apt-get install mdbtools`). The airline cases are kept in `data/reference/ntsb.json`.
+
+**This does not replace a person.** Holding a flight is not a finding: most are routine maintenance. NTSB leaves out most medical emergencies and security threats. The detector misses aircraft that were repaired quickly, and AeroAPI reports cover one day, so nothing can be seen there. BTS also leaves some accident flights out entirely, such as AS1282 on January 5, 2024. The templates never give a reason for a gate return or diversion.
 
 ## Changing it
 
