@@ -6,7 +6,7 @@ Except for the three under [Unconfirmed](#unconfirmed), a flight is listed when 
 
 The date is the scheduled local departure date in the BTS record, which can differ by a day from the date in a source. The ID is the marketing airline and flight number, origin and destination.
 
-The list covers January 1 to October 31, 2026. It was also matched, by tail number and date, against the NTSB accident database released December 1, 2026. Rows citing NTSB give the case number; the link is the database download. It is only as complete as public reporting, and a flight's absence does not mean nothing happened.
+The list covers January 1 to October 31, 2026, plus later flights added as they become known. January to October was also matched, by tail number and date, against the NTSB accident database released December 1, 2026. Rows citing NTSB give the case number; the link is the database download. It is only as complete as public reporting, and a flight's absence does not mean nothing happened.
 
 | Date | Flight | What happened | Source |
 |---|---|---|---|
@@ -186,6 +186,7 @@ The list covers January 1 to October 31, 2026. It was also matched, by tail numb
 | 2026-10-28 | `UA1372-SEA-SFO` | A cabin odour; an emergency was declared. | [aerocorner.com](https://aerocorner.com/news/united-ua1372-seattle-san-francisco-cabin-odor-emergency/) |
 | 2026-10-29 | `DL2295-MSP-FAR` | An impact on takeoff and unreliable airspeed readings; the aircraft returned. | [aeroinside.com](https://www.aeroinside.com/22320/delta-a320-at-minneapolis-on-oct-29th-2026-a-little-thud-on-takeoff-airspeed-issues) |
 | 2026-10-31 | `DL1264-ORD-ATL` | Fumes in the cockpit. | [aeroinside.com](https://www.aeroinside.com/22319/delta-b739-at-atlanta-on-oct-31st-2026-fumes-in-cockpit) |
+| 2026-11-16 | `AA496-TPA-DCA` | One engine was shut down in flight; the aircraft diverted to Orlando. | [aeroinside.com](https://www.aeroinside.com/22369/american-b738-at-tampa-on-nov-16th-2026-engine-shut-down-in-flight) |
 
 ## Unconfirmed
 
