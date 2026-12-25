@@ -10,6 +10,7 @@ import { Link, usePath } from './utils/router'
 const FlightPage = lazy(() => import('./pages/FlightPage').then((m) => ({ default: m.FlightPage })))
 const ArchivePage = lazy(() => import('./pages/ArchivePage').then((m) => ({ default: m.ArchivePage })))
 const HowPage = lazy(() => import('./pages/HowPage').then((m) => ({ default: m.HowPage })))
+const DiversionsPage = lazy(() => import('./pages/DiversionsPage').then((m) => ({ default: m.DiversionsPage })))
 const FindPage = lazy(() => import('./pages/FindPage').then((m) => ({ default: m.FindPage })))
 
 export interface Site { air: Awaited<ReturnType<typeof getAirports>>; meta: Awaited<ReturnType<typeof getMeta>>; dates: DateRow[] }
@@ -32,6 +33,7 @@ export function App() {
     if (page === 'flight' && a && b) return <FlightPage key={path} date={a} id={b} site={s} />
     if (page === 'archive') return <ArchivePage site={s} />
     if (page === 'how-it-works') return <HowPage site={s} />
+    if (page === 'diversions') return <DiversionsPage site={s} />
     if (page === 'find') return <FindPage site={s} />
     return <Notice word="No gate" title="There is no such gate."><p>The page you want was cancelled, diverted, or never scheduled. <Link to="/" className="text-amber underline">Return to the departure board</Link>.</p></Notice>
   }

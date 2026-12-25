@@ -23,7 +23,7 @@ export function Masthead({ date, dates }: { date?: string; dates?: DateRow[] }) 
           {step(prev, 'l', 'Previous')}<time dateTime={date} className="sign min-w-28 text-center text-xl uppercase sm:min-w-44 sm:text-2xl"><span className="sm:hidden">{longDate(date).replace(/^(\w{3})\w*/, '$1')}</span><span className="hidden sm:inline">{longDate(date)}</span></time>{step(next, 'r', 'Next')}
         </div>}
         <nav aria-label="Main" className="sign flex w-full justify-between gap-6 text-xl uppercase sm:w-auto sm:justify-start sm:text-2xl">
-          {nav('/archive', 'Archive')}{nav('/find', 'Find my flight')}{nav('/how-it-works', 'How it works')}
+          {nav('/archive', 'Archive')}{nav('/diversions', 'Diversions')}{nav('/find', 'Find my flight')}{nav('/how-it-works', 'How it works')}
         </nav>
       </div>
     </header>

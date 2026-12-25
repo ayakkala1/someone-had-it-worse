@@ -99,6 +99,21 @@ jobs:
         continue-on-error: true
         run: python -m pipeline live
 
+      # Diverted flights from adsb.lol tracks. Each new day is one 3.5 GB download, deleted
+      # once read; the cache holds only the small result. Until a week of routes has built up,
+      # a run fetches two missing days and the page says there is nothing to show.
+      - uses: actions/cache@v6
+        with:
+          path: .cache/tracks
+          key: tracks-${{ github.run_id }}
+          restore-keys: tracks-
+      - name: Find diverted flights
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m pipeline diversions --history 2
+
       # Optional and off by default. See docs/data-sources.md before enabling.
       # The dated cache means one paid fetch a day, however often this runs.
       - id: day
