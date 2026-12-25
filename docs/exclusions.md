@@ -2,7 +2,7 @@
 
 Flights listed in [`data/reference/exclusions.json`](../data/reference/exclusions.json) are never ranked, narrated or given awards. This page records why each one is there.
 
-Except for the three under [Unconfirmed](#unconfirmed), a flight is listed when a published source ties it, on that date, to an accident, injury, death, serious medical emergency, security incident or dangerous event. Ordinary weather, crew, maintenance and air traffic delays are not reasons. Names are left out.
+Except for those under [Unconfirmed](#unconfirmed), a flight is listed when a published source ties it, on that date, to an accident, injury, death, serious medical emergency, security incident or dangerous event. Ordinary weather, crew, maintenance and air traffic delays are not reasons. Names are left out.
 
 The date is the scheduled local departure date in the BTS record, which can differ by a day from the date in a source. The ID is the marketing airline and flight number, origin and destination.
 
@@ -252,13 +252,34 @@ The list covers January 1 to December 24, 2026. Flights from November on were fo
 
 ## Unconfirmed
 
-Removed as a precaution. Each was a daily winner, and the only reports of an incident come from low-quality travel sites with no named source. Nothing here is established.
+Left out as a precaution. For most, the only reports come from sites that name no source. For some, the return or diversion is certain but its cause is not, or it is not clear that it was serious. Treat nothing here as established.
 
 | Date | Flight | What was reported | Source |
 |---|---|---|---|
 | 2026-05-05 | `UA2123-DEN-SFO` | A technical problem and an emergency landing at Salt Lake City. | [travelandtourworld.com](https://www.travelandtourworld.com/news/article/united-airlines-boeing-737-800-flight-ua2123-from-denver-to-san-francisco-makes-emergency-landing-at-salt-lake-city-international-airport-utah-latest-update-is-here/) |
 | 2026-06-02 | `AA2613-SLC-DFW` | An emergency landing at Wichita, with no cause given. | [travelandtourworld.com](https://www.travelandtourworld.com/news/article/rbvc6mnlk83h/) |
 | 2026-06-26 | `UA5078-DEN-BFF` | A technical problem and a return to Denver. | [travelandtourworld.com](https://www.travelandtourworld.com/news/article/9khf8yj7jow5/) |
+| 2026-11-02 | `DL1505-MCO-ATL` | Reported bird strikes on takeoff, with birds entering both engines. | [airlive.net](https://airlive.net/incident/2026/11/05/delta-flight-suffered-multiple-birdstrikes-including-ingestion-through-engines-on-takeoff-from-orlando/) |
+| 2026-11-07 | `UA2453-JAX-IAH` | Reported bird strike on the windshield during takeoff. | [airlive.net](https://airlive.net/incident/2026/11/11/a-united-boeing-737-max-9-suffered-a-bird-strike-on-the-captains-windshield-at-100-kt-out-of-jacksonville/) |
+| 2026-11-09 | `DL1660-MCI-ATL` | Mechanical indication in flight; the aircraft diverted to St. Louis. | [aerocorner.com](https://aerocorner.com/news/delta-dl1660-kansas-city-atlanta-st-louis-diversion/) |
+| 2026-11-11 | `F93566-DEN-DTW` | Water leak in the cabin; the aircraft diverted to Chicago. | [aeroinside.com](https://www.aeroinside.com/22353/frontier-a21n-near-chicago-on-nov-11th-2026-aisle-becomes-river) |
+| 2026-11-12 | `DL960-LAX-JFK` | Reported medical emergency on approach to New York. | [airlive.net](https://airlive.net/emergency/2026/11/13/delta-dl960-is-declaring-an-emergency-on-approach-to-jfk-due-to-a-medical-situation-on-board/) |
+| 2026-11-14 | `AS529-BUR-SEA` | Reported dispute between passengers; police met the aircraft at Seattle. | [airlive.net](https://airlive.net/incident/2026/11/17/law-enforcement-requested-by-alaska-airlines-pilots-on-approach-to-seattle/) |
+| 2026-11-21 | `AA1615-MCO-ORD` | Reported disruptive passenger; police met the aircraft at Chicago. | [airlive.net](https://airlive.net/incident/2026/12/03/american-airlines-pilots-requested-law-enforcement-at-chicago-airport-to-remove-a-female-passenger/) |
+| 2026-11-29 | `AA674-PHL-PHX` | A passenger reportedly tried to open a door in flight; security met the aircraft. | [airlive.net](https://airlive.net/incident/2026/12/08/american-airlines-flight-requested-security-personnel-on-arrival-in-phx-as-a-man-tried-to-open-emergency-door-mid-flight/) |
+| 2026-12-06 | `UA2799-EWR-STL` | A passenger needed medical attention; medical staff met the aircraft. | [airlive.net](https://airlive.net/emergency/2026/12/16/united-flight-ua2799-requested-medics-in-st-louis-after-passenger-suffered-headphone-spark-in-the-ear/) |
+| 2026-12-09 | `DL1523-MCO-LGA` | Reported aggressive passenger; the crew declared an emergency. | [airlive.net](https://airlive.net/incident/2026/12/20/delta-pilots-requested-priority-into-lga-after-reporting-a-passenger-who-made-cabin-crew-feel-unsafe/) |
+| 2026-12-11 | `AA2651-SFO-CLT` | Reported passenger illness; paramedics met the aircraft at Charlotte. | [aviationa2z.com](https://aviationa2z.com/index.php/2026/12/22/american-airlines-aa2651-passenger-spends-hours-in-lavatory/) |
+| 2026-12-13 | `UA477-IAH-EGE` | Emergency declared near Eagle; the aircraft diverted to Denver after an earlier stop in Austin. | [aerocorner.com](https://aerocorner.com/news/united-ua477-n15710-austin-eagle-denver-diversion/) |
+| 2026-12-15 | `UA4510-IAD-ORF` | Reported severe turbulence after departure from Washington Dulles. | [aerocorner.com](https://aerocorner.com/news/dulles-severe-turbulence-emergencies-northeast-ground-stops-december-15/) |
+| 2026-12-17 | `AA3033-ORD-ATL` | Reported engine shutdown; the aircraft diverted to Indianapolis. | [aerocorner.com](https://aerocorner.com/news/american-aa3033-n199uw-a321-ohare-atlanta-indianapolis-engine-shutdown/) |
+| 2026-12-18 | `DL960-LAX-JFK` | Reported bleed air faults on both engines; the aircraft diverted to Dallas. | [aerocorner.com](https://aerocorner.com/news/delta-dl960-n819nw-a330-los-angeles-new-york-dfw-bleed-diversion/) |
+| 2026-12-19 | `AS588-PDX-SNA` | Reported passenger medical emergency; the aircraft returned to Portland. | [airlive.net](https://airlive.net/emergency/2026/12/19/alaska-as588-declared-an-emergency-and-is-returning-to-portland-following-medical-situation/) |
+| 2026-12-21 | `UA3505-EWR-JAX` | Reported passenger medical emergency; the aircraft diverted to Washington Dulles. | [airlive.net](https://airlive.net/emergency/2026/12/21/republic-airways-flight-just-diverted-to-washington-dulles-after-19yo-passenger-suffered-seizure/) |
+| 2026-12-22 | `AA2438-SAN-DFW` | Minimum fuel emergency after holding for storms near Dallas. | [thecontrail.org](https://www.thecontrail.org/american-airlines-flight-2438-dfw-minimum-fuel-emergency-dec-2026/) |
+| 2026-12-22 | `DL2681-ATL-MSN` | Reported landing gear warning; the aircraft returned to Atlanta. | [thecontrail.org](https://www.thecontrail.org/delta-flight-2681-atlanta-landing-gear-return/) |
+| 2026-12-24 | `AA1552-DFW-COS` | Reported smoke or fumes; the aircraft returned to Dallas. | [thecontrail.org](https://www.thecontrail.org/american-airlines-flight-1552-smoke-fumes-return-dfw-dec-2026/) |
+| 2026-12-24 | `AA1936-ORD-EWR` | Reported severe turbulence; the aircraft returned to Chicago. | [thecontrail.org](https://www.thecontrail.org/american-airlines-flight-1936-severe-turbulence-return-ohare-dec-2026/) |
 
 [^1]: The article gives no calendar date. The BTS record for this Friday shows the matching gate return and a security delay of nearly 12 hours.
 [^2]: The reports describe a Nashville-bound Southwest flight without its number. This is the only one that evening with a long gate return and a security delay in the BTS record.
