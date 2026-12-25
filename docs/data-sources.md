@@ -48,13 +48,13 @@ Checked against BTS for October 1, 2026 (17,033 flights in the file's hours):
 
 Tracks carry no schedule or destination, so `pipeline/diversions.py` learns each flight number's usual destination from the seven days before and the day after. A flight is listed only if the aircraft then flew on to that destination, or came back to where it started and has flown since.
 
-Using destinations from BTS, this listed 58 diversions on October 1, of which 56 are in BTS, and 21 on October 20, of which 20 are. BTS has 133 and 33 for the same hours, so the page misses many and says so. A rule against flights under 10 minutes and stops under 15 was added after seeing both days; without it the counts were 56 of 63 and 20 of 22.
+Using destinations from BTS, this listed 57 diversions on October 1, of which 56 are in BTS, and 21 on October 20, of which 20 are. BTS has 133 and 33 for the same hours, so the page misses many and says so. A rule against flights under 10 minutes and stops under 15 was added after seeing both days; without it the counts were 56 of 63 and 20 of 22. The first live lists then showed a parked aircraft "returning" three times in one night, so a return must also last 20 minutes and climb to 7,000 feet, and repeated returns are dropped.
 
 Diversions are often emergencies, so the page has no scores or jokes. Flights that signalled an emergency, or that are in `exclusions.json`, are left out. A medical emergency that was not signalled can still appear, as a plain diversion.
 
 Regional flights appear under the airline that flew them, because tracks do not name the airline on the ticket.
 
-The AS11 demonstration (`data/fixtures/demo.json`) also uses tracks, read by hand for aircraft N468AS on December 21 and 22, 2026, Pacific time: moved off at 22:23, back near the gate by 23:04, off again at about 00:19, airborne 00:45, landed 02:17, stopped 02:23. A passenger confirmed the return to the gate, which tracks alone cannot. The scheduled times are the passenger's.
+The AS11 demonstration (`data/fixtures/demo.json`) is entered by hand for aircraft N468AS, Pacific time. [Alaska's status page](https://www.alaskaair.com/status/11/2026-12-21) gives the schedule (18:33 to 20:46), boarding (21:40), both gate departures (22:20 and 00:15) and the return to the gate. Tracks give the time it was back (23:05), takeoff (00:45), landing (02:17) and stopping in San Jose (02:23).
 
 ## AeroAPI, if you want it
 

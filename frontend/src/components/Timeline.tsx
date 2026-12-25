@@ -48,7 +48,7 @@ export function Timeline({ f, date, air, reported, demo, title = 'A series of un
         <div className="self-start lg:sticky lg:top-10">
           <h2 className="section-title">{title}</h2>
           <RouteMap f={f} air={air} className="mt-8" />
-          <p className="mt-6 max-w-[48ch] text-[.9375rem] text-faded">{demo ? 'Demonstration data, not an official record. The schedule, boarding and the return to the gate follow a passenger’s account. The other times come from aircraft tracks by adsb.lol, and gate times are approximate.' : 'Times are local to each airport and come from the flight’s own record. Boarding, announcements and reasons are not recorded, so they are not here.'}</p>
+          <p className="mt-6 max-w-[48ch] text-[.9375rem] text-faded">{demo ? 'Demonstration data, not an official record. The schedule, boarding and gate departures come from Alaska’s flight status page. The other times come from aircraft tracks by adsb.lol, and gate arrivals are approximate.' : 'Times are local to each airport and come from the flight’s own record. Boarding, announcements and reasons are not recorded, so they are not here.'}</p>
         </div>
         <ol className="relative">
           {entries(f, date, air, reported).map((e, i) => (
@@ -61,7 +61,7 @@ export function Timeline({ f, date, air, reported, demo, title = 'A series of un
                 {e.time ? <time className={`sign text-[2.75rem] tabular-nums sm:text-[4rem] ${e.bad ? 'text-cancelled' : ''}`}>{e.time}</time> : <span className="label text-faded">Time not recorded</span>}
               </div>
               <div className={`pb-1 ${e.day ? 'pt-[1.35rem]' : 'pt-1'}`}>
-                <h3 className="font-sans text-base font-bold leading-snug tracking-normal sm:text-lg">{e.title}{e.reported && <span className="label ml-2 text-cancelled">Passenger’s account</span>}</h3>
+                <h3 className="font-sans text-base font-bold leading-snug tracking-normal sm:text-lg">{e.title}{e.reported && <span className="label ml-2 text-cancelled">Airline’s status page</span>}</h3>
                 <p className="text-base leading-snug sm:text-lg">{e.text}</p>
               </div>
             </motion.li>

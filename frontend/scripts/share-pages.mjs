@@ -26,7 +26,7 @@ for (const [date, no, id, delay, , misery] of dates) {
   const late = delay == null ? '' : ` ${Math.floor(delay / 60)}h ${String(delay % 60).padStart(2, '0')}m late.`
   page(`report/${date}`, `${al} ${num}, ${city(o)} to ${city(d)}: Misery Index ${misery.toFixed(1)}`, `The unluckiest flight in America on ${day}.${late} Issue No. ${String(no).padStart(3, '0')}. Thank you for your patience.`)
 }
-page('report/demo', 'AS 11, Seattle to San Jose: a demonstration', 'The flight that started it, rebuilt from a passenger’s account and aircraft tracks. Demonstration data.')
+page('report/demo', 'AS 11, Seattle to San Jose: a demonstration', 'The flight that started it, rebuilt from the airline’s status page and aircraft tracks. Demonstration data.')
 page('archive', 'A museum of extraordinarily unfortunate flights', `${dates.length} numbered boarding passes, permanently on display.`)
 page('how-it-works', 'For your dissatisfaction: how the Misery Index works', 'Please study this card carefully before complaining.')
 page('diversions', 'Recently diverted flights', 'US airline flights that landed somewhere other than planned, from public aircraft tracks.')
