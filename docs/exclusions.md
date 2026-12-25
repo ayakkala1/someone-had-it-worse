@@ -6,7 +6,7 @@ Except for the three under [Unconfirmed](#unconfirmed), a flight is listed when 
 
 The date is the scheduled local departure date in the BTS record, which can differ by a day from the date in a source. The ID is the marketing airline and flight number, origin and destination.
 
-The list covers January 1 to October 31, 2026. It is only as complete as public reporting, and a flight's absence does not mean nothing happened.
+The list covers January 1 to October 31, 2026. It was also matched, by tail number and date, against the NTSB accident database released December 1, 2026. Rows citing NTSB give the case number; the link is the database download. It is only as complete as public reporting, and a flight's absence does not mean nothing happened.
 
 | Date | Flight | What happened | Source |
 |---|---|---|---|
@@ -48,10 +48,12 @@ The list covers January 1 to October 31, 2026. It is only as complete as public 
 | 2026-03-10 | `UA4887-IAH-TYS` | Smell of smoke in the cockpit. | [aeroinside.com](https://www.aeroinside.com/21633/commute-e145-near-shreveport-on-mar-10th-2026-smell-of-smoke-in-cockpit) |
 | 2026-03-12 | `DL1541-DTW-STL` | Bird strike with engine damage on landing. | [aeroinside.com](https://www.aeroinside.com/21640/delta-b712-at-st-louis-on-mar-12th-2026-bird-strike-and-engine-damage-on-landing) |
 | 2026-03-17 | `AS294-PDX-EWR` | Near collision with another aircraft landing on a crossing runway. | [aeroinside.com](https://www.aeroinside.com/21647/alaska-b39m-and-fedex-b772-at-newark-on-mar-17th-2026-cleared-to-land-on-crossing-runways-at-same-time) |
+| 2026-03-19 | `B61245-ISP-PBI` | Turbulence during descent; a flight attendant was seriously injured. | NTSB [DCA26LA165](https://data.ntsb.gov/avdata) |
 | 2026-03-19 | `DL521-LAX-DFW` | Generator failure; the emergency turbine was deployed. | [aeroinside.com](https://www.aeroinside.com/21650/delta-a319-enroute-on-mar-19th-2026-generator-problems-rat-deployed) |
 | 2026-03-19 | `UA1394-ORD-SAT` | The aircraft began takeoff lined up with the runway edge. | [aeroinside.com](https://www.aeroinside.com/21655/united-b737-at-chicago-on-mar-19th-2026-lined-up-with-runway-edge-line) |
 | 2026-03-23 | `AA5201-RDU-PHL` | Smell on board; the aircraft returned. | [aeroinside.com](https://www.aeroinside.com/21668/psa-crj9-at-raleigh-durham-on-mar-23rd-2026-smell-on-board) |
 | 2026-03-24 | `B61129-PVD-JFK` | The aircraft struck an animal on the runway. | [aeroinside.com](https://www.aeroinside.com/21673/jetblue-a320-at-providence-on-mar-24th-2026-coyote-wasnt-quick-enough) |
+| 2026-03-24 | `UA1303-IAD-SEA` | Jet blast while taxiing seriously injured a maintenance technician. | NTSB [DCA26LA164](https://data.ntsb.gov/avdata) |
 | 2026-03-25 | `UA6110-LBB-IAH` | A battery overheated and smoked in the cabin. | [aeroinside.com](https://www.aeroinside.com/21672/mesa-e175-near-san-antonio-on-mar-25th-2026-smoking-battery) |
 | 2026-03-26 | `WN2414-MCO-AUS` | Cracked windshield in flight. | [aeroinside.com](https://www.aeroinside.com/21674/southwest-b737-at-orlando-on-mar-26th-2026-cracked-windshield) |
 | 2026-03-27 | `DL1082-ATL-BDL` | Engine failure. | [aeroinside.com](https://www.aeroinside.com/21685/delta-b739-near-richmond-on-mar-27th-2026-engine-failure) |
@@ -66,9 +68,11 @@ The list covers January 1 to October 31, 2026. It is only as complete as public 
 | 2026-04-07 | `DL2041-ORD-SEA` | Loss of cabin pressure. | [aeroinside.com](https://www.aeroinside.com/21705/delta-b738-at-chicago-on-apr-7th-2026-loss-of-cabin-pressure) |
 | 2026-04-07 | `UA6321-IAD-SAV` | One engine was shut down in flight. | [aeroinside.com](https://www.aeroinside.com/21706/mesa-e175-at-washington-on-apr-7th-2026-engine-shut-down-in-flight) |
 | 2026-04-08 | `F93216-LAX-ATL` | Near collision with service vehicles while taxiing. No injuries were reported. | [abc7.com](https://abc7.com/post/lax-close-call-frontier-airlines-plane-2-trucks-collide-tarmac/18866736/) |
+| 2026-04-08 | `WN3193-MCO-RSW` | An operational incident near Orlando under NTSB investigation; no details published yet. [^4] | NTSB [OPS26LA036](https://data.ntsb.gov/avdata) |
 | 2026-04-08 | `WN568-LAS-RNO` | The captain was injured by cockpit equipment. | [aeroinside.com](https://www.aeroinside.com/21743/southwest-b737-at-las-vegas-on-apr-8th-2026-hud-takes-captain-down) |
 | 2026-04-13 | `AA1429-PHX-MIA` | A galley oven problem in flight; the aircraft diverted. | [aeroinside.com](https://www.aeroinside.com/21725/american-a21n-near-tucson-on-apr-13th-2026-unruly-oven) |
 | 2026-04-15 | `UA1182-CMH-ORD` | Hydraulic failure. | [aeroinside.com](https://www.aeroinside.com/21732/united-a320-at-chicago-on-apr-15th-2026-hydraulic-failure) |
+| 2026-04-15 | `WN2392-MDW-BOS` | Turbulence during descent; a flight attendant was seriously injured and three others had minor injuries. | NTSB [DCA26LA185](https://data.ntsb.gov/avdata) |
 | 2026-04-16 | `B6734-SFO-BOS` | An odour in the cabin; the aircraft diverted to Chicago. | [aeroinside.com](https://www.aeroinside.com/21737/jetblue-a321-near-chicago-on-apr-17th-2026-odour-in-cabin) |
 | 2026-04-18 | `UA2092-ORD-LGA` | A security threat; the aircraft diverted to Pittsburgh and was evacuated. | [cbsnews.com](https://www.cbsnews.com/news/flight-from-chicago-diverts-to-pittsburgh-security-issue/) |
 | 2026-04-18 | `WN507-MYR-BNA` | Near collision with another aircraft at Nashville. | [aeroinside.com](https://www.aeroinside.com/21744/southwest-b38m-and-b738-at-nashville-on-apr-18th-2026-tcas-saves-the-day) |
@@ -107,6 +111,7 @@ The list covers January 1 to October 31, 2026. It is only as complete as public 
 | 2026-07-04 | `DL1076-ATL-MDW` | Suspected fireworks strike. | [aeroinside.com](https://www.aeroinside.com/21954/delta-a319-at-chicago-on-jul-4th-2026-suspected-fireworks-strike) |
 | 2026-07-05 | `AA2377-SAT-DFW` | Bird strike and unreliable airspeed readings. | [aeroinside.com](https://www.aeroinside.com/21956/american-b738-at-san-antonio-on-jul-5th-2026-bird-strike-unreliable-airspeed) |
 | 2026-07-05 | `WN139-OGG-LAS` | An emergency was declared over the Pacific; the aircraft diverted to Honolulu. | [fox17.com](https://fox17.com/news/instagram/southwest-airlines-flight-declares-emergency-after-distress-call-over-pacific-boeing-737-max-8-maui-wn139-daniel-k-inouye-international-airport-honolulu-hawaii-harry-reid-international-airport) |
+| 2026-07-06 | `B61873-EWR-LAX` | A serious injury in flight over Colorado; no details published yet. [^4] | NTSB [DCA26LA270](https://data.ntsb.gov/avdata) |
 | 2026-07-06 | `DL2725-SFO-LAX` | Engine problem. | [aeroinside.com](https://www.aeroinside.com/21960/delta-b738-near-fresno-on-jul-6th-2026-engine-problem) |
 | 2026-07-11 | `AA2054-MIA-LGA` | Engine oil leak. | [aeroinside.com](https://www.aeroinside.com/21978/american-a321-at-miami-on-jul-11th-2026-engine-oil-leak) |
 | 2026-07-14 | `DL1181-FLL-LGA` | Tail strike on landing. | [aeroinside.com](https://www.aeroinside.com/21995/delta-a321-at-new-york-on-jul-14th-2026-tail-strike-on-landing) |
@@ -146,6 +151,7 @@ The list covers January 1 to October 31, 2026. It is only as complete as public 
 | 2026-08-26 | `AA3280-ORD-CLT` | Two tires failed while the aircraft was taxiing. | [abc7chicago.com](https://abc7chicago.com/post/emergency-response-seen-chicago-ohare-airport-live/19740311/) |
 | 2026-08-26 | `AA609-MCO-CLT` | Fumes on board. | [aeroinside.com](https://www.aeroinside.com/22136/american-a321-near-charlotte-on-aug-26th-2026-fumes-on-board) |
 | 2026-08-27 | `UA1403-LAX-EWR` | Engine problem. | [aeroinside.com](https://www.aeroinside.com/22139/united-b752-near-las-vegas-on-aug-27th-2026-engine-problems) |
+| 2026-08-27 | `UA2405-MSP-IAH` | A serious injury near Houston; no details published yet. [^4] | NTSB [DCA26LA340](https://data.ntsb.gov/avdata) |
 | 2026-08-27 | `WN595-ABQ-LAS` | One engine was shut down in flight. | [aeroinside.com](https://www.aeroinside.com/22142/southwest-b38m-at-albuquerque-on-aug-27th-2026-engine-shut-down-in-flight) |
 | 2026-08-30 | `DL478-DCA-ATL` | Smoke or fumes on the flight deck. | [aeroinside.com](https://www.aeroinside.com/22161/delta-a319-at-washington-on-aug-30th-2026-smoke-or-fumes-on-flight-deck) |
 | 2026-08-31 | `DL1208-MSP-MCO` | The first officer became ill in flight. | [aeroinside.com](https://www.aeroinside.com/22162/delta-b753-at-minneapolis-on-aug-31st-2026-first-officer-potentially-incapacitated) |
@@ -193,3 +199,4 @@ Removed as a precaution. Each was a daily winner, and the only reports of an inc
 [^1]: The article gives no calendar date. The BTS record for this Friday shows the matching gate return and a security delay of nearly 12 hours.
 [^2]: The reports describe a Nashville-bound Southwest flight without its number. This is the only one that evening with a long gate return and a security delay in the BTS record.
 [^3]: Reports give September 7. The BTS record shows the return to Denver on the evening of September 6 and a normal flight on September 7. The article itself refused automated access, so this rests on its search summary and the FAA's listing.
+[^4]: The NTSB record gives the aircraft, date and place but not the flight number. This is the only flight in the BTS record that fits. NTSB dates near midnight UTC can be a day off, so times were compared as well.
