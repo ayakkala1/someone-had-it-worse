@@ -25,6 +25,7 @@ def leg(cs, o, d, off, on, day=DAY, hex="a", **k):
     return {"hex": hex, "cs": cs, "off": ts(off, day), "on": ts(on, day), "o": o, "d": d, "gap": 20, "top": 30000, "alarm": False} | k
 
 
+FOREIGN = {"BDA", "NAS", "PUJ", "YEG", "YVR", "YWG", "YXY"}
 ROUTES = {("ASA11", "SEA"): "SJC"}
 DIVERTED = leg("ASA11", "SEA", "OAK", "18:00", "20:00")
 ONWARD = leg("ASA11", "OAK", "SJC", "21:00", "21:20")
@@ -57,6 +58,17 @@ def test_a_return_is_listed_once_the_aircraft_has_flown_again():
     [DIVERTED | {"d": "SJC"}, ONWARD]])
 def test_anything_doubtful_is_left_out(legs):
     assert find(*legs) == []
+
+
+def test_a_parked_aircraft_that_seems_to_fly_has_not_returned():
+    later = leg("ASA200", "SEA", "PDX", "23:00", "23:40")
+    back = leg("ASA11", "SEA", "SEA", "18:00", "19:00")
+    assert len(find(back, later)) == 1
+    assert find(back | {"top": 700}, later) == []
+    assert find(back | {"on": back["off"] + 780}, later) == []
+    assert find(back, leg("ASA11", "SEA", "SEA", "20:00", "21:00"), later) == []     # twice in a day
+    again = [leg("ASA11", "SEA", "OAK", "20:00", "21:30"), leg("ASA11", "OAK", "SJC", "22:30", "22:50")]
+    assert [f["at"] for f in find(back, *again)] == ["SEA", "OAK"]      # came back, then diverted
 
 
 def test_unknown_routes_other_days_and_listed_flights_are_left_out():
@@ -146,4 +158,6 @@ def test_a_day_not_posted_yet_is_unavailable(monkeypatch, tmp_path):
 
 
 def test_every_us_airport_has_a_timezone():
-    assert {c for c, a in AIR.items() if not zone(c, a[3])} == {"BDA", "NAS", "PUJ"}
+    assert {c for c, a in AIR.items() if not zone(c, a[3])} == FOREIGN
+    # American Samoa shares a state code with Guam in BTS, an ocean and a date away.
+    assert zone("PPG", AIR["PPG"][3]) == "Pacific/Pago_Pago"

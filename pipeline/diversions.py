@@ -11,7 +11,7 @@ Tracks carry no destination, which is why the first two are needed at all.
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date as Date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -29,6 +29,8 @@ SEAM = 180          # seconds either side of midnight UTC, where one file ends a
 UNSEEN = 600        # seconds out of sight; longer, and it may have landed somewhere unrecorded
 ONWARD = 24 * 3600
 FLOWN = 600         # a shorter "flight" is a glitch in the track
+RETURN = (1200, 7000)   # a return must last this many seconds and climb this many feet: parked
+                        # aircraft sometimes seem to "fly" a few hundred feet up for minutes
 STOP = 900          # so is a stop shorter than this before leaving again
 
 
@@ -95,6 +97,8 @@ def find(planes: dict[str, list[dict]], routes: dict[tuple[str, str], str], cloc
             onward = nxt["o"] == x["d"] and nxt["d"] == to and nxt["off"] - x["on"] < ONWARD
             if x["on"] - x["off"] < FLOWN or nxt["off"] - x["on"] < STOP:
                 continue
+            if x["d"] == x["o"] and (x["on"] - x["off"] < RETURN[0] or x["top"] < RETURN[1]):
+                continue
             if nxt["alarm"] or not (onward or x["d"] == x["o"]):
                 continue
             out.append({
@@ -102,7 +106,9 @@ def find(planes: dict[str, list[dict]], routes: dict[tuple[str, str], str], cloc
                 "off": clock.minute(x["off"], x["o"], date), "landed": clock.minute(x["on"], x["d"], date),
                 "onward_off": clock.minute(nxt["off"], x["d"], date) if onward else None,
                 "onward_on": clock.minute(nxt["on"], to, date) if onward else None})
-    return sorted(out, key=lambda f: (f["off"], f["al"], f["fl"]))
+    # A flight can return once and divert later, but returning over and over is a broken track.
+    back = Counter((f["al"], f["fl"], f["o"]) for f in out if f["at"] == f["o"])
+    return sorted((f for f in out if f["at"] != f["o"] or back[f["al"], f["fl"], f["o"]] == 1), key=lambda f: (f["off"], f["al"], f["fl"]))
 
 
 def build(tracks, date: str, fetch: int) -> dict:

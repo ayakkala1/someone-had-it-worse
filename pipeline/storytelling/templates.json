@@ -42,7 +42,7 @@
   "perspective": {
     "ground_ratio": {"art": "ratio", "fig": "{0}×", "text": ["You spent {0} times as long shut in on the ground as flying.", "For every minute in the air, there were {0} on the ground with the seatbelt sign for company."]},
     "ground_min": {"art": "taxi", "fig": "{0} min", "text": ["Your aircraft spent {0} minutes away from the gate, on the ground, before it flew anywhere.", "{0} minutes in an aircraft that was, for all practical purposes, a bus."]},
-    "commitment": {"art": "stretch", "fig": "{3}", "text": ["Your {0} flight became a {1} commitment.", "Sold as {2}. Delivered as {3}."]},
+    "commitment": {"art": "stretch", "fig": "{3}", "text": ["Your {0} flight became a commitment of {3}.", "Sold as {2}. Delivered as {3}."]},
     "beaten": {"art": "overtake", "fig": "{0}", "text": ["{0} other {1} on this route left after you were due to leave, and got there first.", "{0} later {1} to {dest} beat you to it. They have no idea."]},
     "mph": {"art": "speed", "fig": "{0} mph", "text": ["Measured from when you were supposed to leave, you crossed {1} miles at {0} miles an hour.", "Your average speed to {dest}, waiting included, was {0} miles an hour. Jets were involved."]},
     "films": {"art": "films", "fig": "{0} films", "text": ["The delay alone was long enough for {0} two-hour films, with the credits.", "You could have watched {0} two-hour films in the time you were late. Perhaps you did."]},

@@ -27,7 +27,7 @@ export interface Report {
   hall: HallRow[]
   awards: [key: string, id: string, metric: string][]
   flights: Record<string, Flight>
-  /** Passenger-reported events. Only ever present on demonstration reports. */
+  /** Events from the airline's status page. Only ever present on demonstration reports. */
   reported?: [clock: string, title: string, caption: string][]
 }
 

@@ -43,7 +43,7 @@ export function ArchivePage({ site }: { site: Site }) {
       <p className="mt-6 max-w-[60ch] text-dim">Every daily winner is issued one numbered boarding pass, permanently. {site.dates.length} are on display. Admission is free. Please do not touch the delays.</p>
       <section className="mt-12 grid items-center gap-8 border-y border-steel py-10 md:grid-cols-[20rem_1fr] md:gap-14" aria-labelledby="first">
         <ul><Exhibit to="/report/demo" no={1} id="AS11-SEA-SJC" date="2026-12-21" delay={null} status="DELAYED" reserved /></ul>
-        <div className="max-w-[55ch]"><h2 id="first" className="text-4xl uppercase sm:text-5xl">The one that started it</h2><p className="mt-4 text-dim">No. 001 is reserved for Alaska Airlines 11, Seattle to San Jose, on December 21, 2026. The official record for December is not published yet, so for now this case holds a demonstration built from a passenger’s account.</p></div>
+        <div className="max-w-[55ch]"><h2 id="first" className="text-4xl uppercase sm:text-5xl">The one that started it</h2><p className="mt-4 text-dim">No. 001 is reserved for Alaska Airlines 11, Seattle to San Jose, on December 21, 2026. The official record for December is not published yet, so for now this case holds a demonstration built from a passenger’s account, the airline’s status page and public aircraft tracks.</p></div>
       </section>
       <div role="group" aria-label="Order" className="mt-12 inline-flex flex-wrap border-2 border-paper">
         {ORDERS.map((o) => <button key={o} type="button" aria-pressed={order === o} onClick={() => setOrder(o)} className="sign min-h-11 px-4 text-xl uppercase aria-pressed:bg-paper aria-pressed:text-terminal">{o}</button>)}

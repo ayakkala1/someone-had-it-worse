@@ -14,9 +14,13 @@ SPLIT = {
     **dict.fromkeys(["PNS", "VPS", "ECP", "EVV", "OWB", "PAH", "BWG", "GYY", "IMT", "MNM"], "America/Chicago"),
     **dict.fromkeys(["TYS", "CHA", "TRI"], "America/New_York"),
     **dict.fromkeys(["ELP", "RAP", "BFF", "LBF", "GCK", "DIK", "CDR"], "America/Denver"),
-    "LWS": "America/Los_Angeles", "LBF": "America/Chicago", "GCK": "America/Chicago", "ADK": "America/Adak"}
+    "PPG": "Pacific/Pago_Pago", "LWS": "America/Los_Angeles", "LBF": "America/Chicago", "GCK": "America/Chicago", "ADK": "America/Adak"}
+
+FOREIGN = {"YEG", "YVR", "YWG", "YXY"}      # listed as "Vancouver, CA": Canada, not California
 
 
 def zone(code: str, city: str) -> str | None:
     """`city` is the airports.json form, "Allentown/Bethlehem/Easton, PA"."""
+    if code in FOREIGN:
+        return None
     return SPLIT.get(code) or BY_STATE.get(city.rsplit(", ", 1)[-1].strip())
