@@ -1,6 +1,6 @@
 {
  "date": "2026-12-21",
- "population": "Forty flights. AS11 follows a passenger's account of December 21, 2026, with approximate times. The other thirty-nine are invented, on an airline that does not exist.",
+ "population": "Forty flights. AS11 follows a passenger's account of December 21, 2026, with its movements timed from adsb.lol aircraft tracks. The other thirty-nine are invented, on an airline that does not exist.",
  "reported": [
   [
    "20:40",
@@ -19,13 +19,13 @@
    "sched_elapsed": 130,
    "tz": 0,
    "distance": 697,
-   "first_dep": 1255,
-   "gate_return_min": 110,
-   "gate_return_longest": 110,
-   "dep_delay": 305,
-   "taxi_out": 22,
-   "air": 108,
-   "taxi_in": 12
+   "first_dep": 1343,
+   "gate_return_min": 41,
+   "gate_return_longest": 41,
+   "dep_delay": 346,
+   "taxi_out": 26,
+   "air": 92,
+   "taxi_in": 6
   },
   {
    "airline": "ZZ",

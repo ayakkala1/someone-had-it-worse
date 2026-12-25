@@ -48,7 +48,7 @@ export function Timeline({ f, date, air, reported, demo, title = 'A series of un
         <div className="self-start lg:sticky lg:top-10">
           <h2 className="section-title">{title}</h2>
           <RouteMap f={f} air={air} className="mt-8" />
-          <p className="mt-6 max-w-[48ch] text-[.9375rem] text-faded">{demo ? 'Demonstration data. Times are approximate and follow a passenger’s account, not an official record.' : 'Times are local to each airport and come from the flight’s own record. Boarding, announcements and reasons are not recorded, so they are not here.'}</p>
+          <p className="mt-6 max-w-[48ch] text-[.9375rem] text-faded">{demo ? 'Demonstration data, not an official record. The schedule, boarding and the return to the gate follow a passenger’s account. The other times come from aircraft tracks by adsb.lol, and gate times are approximate.' : 'Times are local to each airport and come from the flight’s own record. Boarding, announcements and reasons are not recorded, so they are not here.'}</p>
         </div>
         <ol className="relative">
           {entries(f, date, air, reported).map((e, i) => (

@@ -54,6 +54,8 @@ Diversions are often emergencies, so the page has no scores or jokes. Flights th
 
 Regional flights appear under the airline that flew them, because tracks do not name the airline on the ticket.
 
+The AS11 demonstration (`data/fixtures/demo.json`) also uses tracks, read by hand for aircraft N468AS on December 21 and 22, 2026, Pacific time: moved off at 22:23, back near the gate by 23:04, off again at about 00:19, airborne 00:45, landed 02:17, stopped 02:23. A passenger confirmed the return to the gate, which tracks alone cannot. The scheduled times are the passenger's.
+
 ## AeroAPI, if you want it
 
 The provider is off unless `AEROAPI_KEY` is set **and** `AEROAPI_LICENSE_CONFIRMED=yes`. The second switch exists because a public website may not fit the Personal licence. Read it and decide.
