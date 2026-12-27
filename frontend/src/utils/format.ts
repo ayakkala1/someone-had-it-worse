@@ -21,6 +21,8 @@ export const hm = (m: number) => {
 const utc = (d: string) => new Date(`${d}T00:00:00Z`)
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', { timeZone: 'UTC', ...o })
 export const addDays = (d: string, n: number) => { const x = utc(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
+/** The same day of another month, or that month's last day if it is shorter. */
+export const addMonths = (d: string, n: number) => { const x = utc(`${d.slice(0, 7)}-01`); x.setUTCMonth(x.getUTCMonth() + n + 1, 0); x.setUTCDate(Math.min(+d.slice(8), x.getUTCDate())); return x.toISOString().slice(0, 10) }
 export const longDate = (d: string) => fmt(utc(d), { month: 'long', day: 'numeric', year: 'numeric' })
 export const fullDate = (d: string) => fmt(utc(d), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 export const monthDay = (d: string) => fmt(utc(d), { month: 'long', day: 'numeric' })
