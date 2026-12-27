@@ -140,8 +140,10 @@ def test_emergency_signals_are_noticed(info):
 def test_a_release_cut_into_pieces_reads_as_one(tmp_path):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w") as t:
-        for n, cs in enumerate(["ASA11", "N123AB", "DAL5"]):
+        for n, cs in enumerate(["ASA11", "N123AB", "DAL5", "UAL1"]):
             raw = gzip.compress(json.dumps(trace(climb(0, "SEA", "OAK"), cs)).encode())
+            if cs == "UAL1":        # damaged before it was posted
+                raw = raw[:10] + b"\xff" * 60 + raw[70:]
             m = tarfile.TarInfo(f"./traces/0{n}/trace_full_a{n}.json")
             m.size = len(raw)
             t.addfile(m, io.BytesIO(raw))
@@ -161,3 +163,27 @@ def test_every_us_airport_has_a_timezone():
     assert {c for c, a in AIR.items() if not zone(c, a[3])} == FOREIGN
     # American Samoa shares a state code with Guam in BTS, an ocean and a date away.
     assert zone("PPG", AIR["PPG"][3]) == "Pacific/Pago_Pago"
+
+
+def test_a_thin_day_is_filled_from_the_second_copy(tmp_path, monkeypatch):
+    row = lambda hex, off, on, gap=20: [hex, "ASA11", off, on, "SEA", "SJC", gap, 30000, False]  # noqa: E731
+    main, spare = [row("a", 100, 200)], [row("a", 101, 200), row("a", 300, 400), row("b", 100, 200), row("c", 0, 90000, adsblol.BLIND)]
+    want = [main[0], spare[1], spare[2]]
+    assert adsblol.merge(main, spare) == want
+    tracks = adsblol.Tracks(tmp_path)
+    monkeypatch.setattr(tracks, "_fetch", lambda day, copy="prod": {"prod": main, "staging": spare}[copy])
+    assert len(tracks.day(DAY)) == 3
+    monkeypatch.setattr(adsblol, "thin", lambda rows: False)
+    assert len(tracks.day("2026-12-20")) == 1
+
+
+def test_a_flight_cut_short_in_one_copy_is_taken_whole_from_the_other():
+    row = lambda off, on, d: ["a", "ASA11", off, on, "SEA", d, 20, 30000, False]  # noqa: E731
+    assert adsblol.merge([row(100, 150, None)], [row(101, 200, "SJC"), row(300, 350, None)]) == [row(101, 200, "SJC"), row(300, 350, None)]
+
+
+def test_a_day_with_a_dead_hour_is_thin(monkeypatch):
+    monkeypatch.setattr(adsblol, "THIN", 1)
+    monkeypatch.setattr(adsblol, "HOURLY", 1)
+    rows = [["a", "ASA11", h * 3600, 0, None, None, 0, 0, False] for h in range(24)]
+    assert not adsblol.thin(rows) and adsblol.thin(rows[:-1]) and not adsblol.thin(rows[:5] + rows[6:])

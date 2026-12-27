@@ -4,7 +4,7 @@ import { BoardingPass } from '../components/BoardingPass'
 import { Hall } from '../components/Hall'
 import { Lookup } from '../components/Lookup'
 import { Perspective } from '../components/Perspective'
-import { LiveStrip, Reveal } from '../components/Reveal'
+import { LiveStrip, Reveal, SinceThen } from '../components/Reveal'
 import { Score } from '../components/Score'
 import { ShareButton } from '../components/ShareDialog'
 import { Loading, Notice } from '../components/States'
@@ -30,6 +30,7 @@ export function ReportPage({ date, site, isHome = false }: { date: string; site:
   const line = deckLine(f.deck, context(f, r.date, air))
   return <>
     <Reveal report={r} air={air} isHome={isHome} />
+    {isHome && <SinceThen meta={meta} />}
     {isHome && <LiveStrip air={air} current={meta.current} />}
     <section className="bg-steel py-16 sm:py-24" style={{ '--hole': 'var(--color-steel)' } as React.CSSProperties} aria-label="The boarding pass">
       <div className="wrap">

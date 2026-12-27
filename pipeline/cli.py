@@ -6,6 +6,8 @@
   lookup --days 31              rebuild the flight lookup for the newest days
   live                          snapshot FAA airport conditions
   diversions [2026-12-22]       diverted flights from aircraft tracks, newest day by default
+  suspects 2026-12-16 ...       likeliest unluckiest flights, from tracks already downloaded
+  tracks 2026-12-16 ...         download days of aircraft tracks, 3.5 GB each
   current 2026-12-22            partial report through AeroAPI, if configured
   baselines 2026-01 ...         refreeze historical baselines
 """
@@ -50,6 +52,18 @@ def _month_job(job):
         if reports is True or d in (reports or ()) or d in lookup_dates:
             out.append(build.build_day(day, p.coverage(), base, drives, d in lookup_dates))
     return out
+
+
+def _suspects_job(date):
+    from . import suspects
+    from .providers.adsblol import Tracks
+    meta = build._load(build.DATA / "indexes/meta.json", {})
+    try:
+        flown = BTSProvider().month(*map(int, meta["latest"][:7].split("-")))
+        return suspects.build(Tracks(), date, suspects.airlines(flown), ntsb.load()["records"], baselines.load()["typical_taxi"],
+                              set(flown["origin"]) | set(flown["dest"]))
+    except LookupError as e:
+        print(f"skipped {date}: {e}")
 
 
 def _run(jobs, workers):
@@ -99,7 +113,7 @@ def _next(ym):
 
 def main(argv=None):
     a = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("command", choices=["demo", "month", "auto", "lookup", "live", "diversions", "current", "baselines"])
+    a.add_argument("command", choices=["demo", "month", "auto", "lookup", "live", "diversions", "suspects", "tracks", "current", "baselines"])
     a.add_argument("when", nargs="*")
     a.add_argument("--lookup", action="store_true")
     a.add_argument("--days", type=int, default=31)
@@ -161,6 +175,17 @@ def main(argv=None):
                 print(f"skipped: {e}"); continue
             build.dump(path, r)
             print(f"diversions: {len(r['flights'])} on {d}, from {r['checked']} flights with a known route"); break
+    elif x.command == "tracks":
+        from .providers.adsblol import Tracks
+        for d in x.when:
+            print(f"tracks: {len(Tracks(workers=x.workers).day(d))} flights in the file for {d}")
+    elif x.command == "suspects":
+        with ProcessPoolExecutor(max_workers=min(x.workers, len(x.when)) or 1) as ex:
+            built = [b for b in ex.map(_suspects_job, x.when) if b]
+        from . import suspects
+        suspects.publish(built, build.DATA / "indexes/suspects.json", build.DATA / "review/suspects.json")
+        build.refresh_meta()
+        print(f"suspects: {len(built)} days, {sum(len(b['held']) for b in built)} flights held back")
     elif x.command == "current":
         from .providers.aeroapi import AeroAPIProvider
         if (build._load(build.DATA / "live/current.json", None) or {}).get("date") == x.when[0]:

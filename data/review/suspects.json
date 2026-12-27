@@ -1,0 +1,48 @@
+{
+ "2026-11-05": {
+  "AA868-ORD-LGA": "did not get there, and the weather there was fine",
+  "AA536-TPA-LGA": "did not get there, and the weather there was fine"
+ },
+ "2026-11-11": {
+  "DL3835-SBN-MSP": "did not get there, and the weather there was fine",
+  "DL5824-SDF-DTW": "signalled an emergency"
+ },
+ "2026-11-16": {
+  "F92610-FLL-PHL": "did not get there, and the weather there was fine"
+ },
+ "2026-11-17": {
+  "AA1911-DFW-RNO": "did not get there, and the weather there was fine",
+  "AA5574-MSP-DCA": "did not get there, and the weather there was fine"
+ },
+ "2026-11-19": {
+  "AA3021-CLT-IND": "did not get there, and the weather there was fine"
+ },
+ "2026-11-25": {
+  "DL3116-ATL-AVL": "did not get there, and the weather there was fine"
+ },
+ "2026-12-06": {
+  "UA353-DJT-EWR": "did not get there, and the weather there was fine"
+ },
+ "2026-12-08": {
+  "OO4046-PSC-SLC": "aircraft did not fly again for 4 days"
+ },
+ "2026-12-11": {
+  "DL4950-ATL-MLI": "did not get there, and the weather there was fine"
+ },
+ "2026-12-12": {
+  "UA4970-ALB-IAD": "did not get there, and the weather there was fine",
+  "DL2186-SEA-FAI": "did not get there, and the weather there was fine"
+ },
+ "2026-12-16": {
+  "UA4675-CAK-ORD": "did not get there, and the weather there was fine"
+ },
+ "2026-12-19": {
+  "AA5565-CLE-CLT": "did not get there, and the weather there was fine"
+ },
+ "2026-12-24": {
+  "UA2215-EWR-MCO": "went wrong, and the aircraft has not been seen since"
+ },
+ "2026-12-25": {
+  "DL763-ATL-LAX": "went wrong, and the aircraft has not been seen since"
+ }
+}
