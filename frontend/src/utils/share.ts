@@ -42,7 +42,7 @@ export async function drawPass(p: PassImage, format: Format): Promise<Blob> {
 
   c.fillStyle = AMBER; c.fillRect(L, top, R - L, 66)
   text(airline(f.al).toUpperCase(), L + 34, top + 48, '800 44px Sign')
-  text(p.kind === 'demonstration' ? 'SPECIMEN' : 'BOARDING PASS', R - 34, top + 47, '800 36px Sign', INK, 'right')
+  text('BOARDING PASS', R - 34, top + 47, '800 36px Sign', INK, 'right')
 
   const city = (k: string) => cityOnly(p.air[k]?.[3]) || k
   const ry = top + (tall ? 290 : 246), big = tall ? 218 : 180
@@ -73,14 +73,14 @@ export async function drawPass(p: PassImage, format: Format): Promise<Blob> {
   text(index1(f.misery), L + 28, perf + (tall ? 214 : 194), `800 ${tall ? 200 : 172}px Sign`)
   const sx = L + 440
   label(p.kind === 'demonstration' ? 'This is' : 'Worse than', sx, perf + 52)
-  text(p.kind === 'demonstration' ? 'A demonstration' : f.pct == null ? '-' : pctText(f.pct), sx, perf + 118, '800 74px Sign', INK, 'left', 440)
+  text(p.kind === 'demonstration' ? 'The original' : f.pct == null ? '-' : pctText(f.pct), sx, perf + 118, '800 74px Sign', INK, 'left', 440)
   label(p.kind === 'demonstration' ? 'Not an official record' : `of ${p.total.toLocaleString()} flights that day`, sx, perf + 152)
   const b = bars(p.date + p.id), unit = (R - 34 - sx) / b.reduce((a, n) => a + n, 0)
   let bxx = sx; const by = perf + 176, bh = (tall ? 262 : 214) - 176 + 6
   c.fillStyle = INK
   b.forEach((w, i) => { if (i % 2 === 0) c.fillRect(bxx, by, w * unit, bh); bxx += w * unit })
   label('Thank you for your patience.', L + 34, bottom - 26)
-  label(p.kind === 'demonstration' ? 'Demonstration data' : 'Data: US DOT, BTS', R - 34, bottom - 26, p.kind === 'demonstration' ? RED : FADED, 'right')
+  label(p.kind === 'demonstration' ? 'Tracks: adsb.lol (ODbL)' : 'Data: US DOT, BTS', R - 34, bottom - 26, FADED, 'right')
   if (tall) label('Did anyone have it worse than you today?', W / 2, H - 38, DIM, 'center')
   return new Promise((ok, no) => cv.toBlob((x) => (x ? ok(x) : no(new Error('canvas export failed'))), 'image/png'))
 }

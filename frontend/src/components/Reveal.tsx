@@ -7,7 +7,7 @@ import { Link } from '../utils/router'
 import { context, deckLine } from '../utils/story'
 import { FlapBoard, type BoardHandle, type BoardRow } from './Flaps'
 
-const KIND = { historical: 'Historical report', completed: 'Completed daily report', live: 'Live report', demonstration: 'Demonstration data' }
+const KIND = { historical: 'Historical report', completed: 'Completed daily report', live: 'Live report', demonstration: 'The original story' }
 
 export function Reveal({ report, air, isHome }: { report: Report; air: Airports; isHome: boolean }) {
   const f = report.flights[report.winner]
@@ -45,9 +45,12 @@ export function Reveal({ report, air, isHome }: { report: Report; air: Airports;
       <div className="mt-6 grid gap-6 md:grid-cols-[1.2fr_1fr] md:gap-14">
         <p className="sign text-[clamp(2rem,4.4vw,3.5rem)] font-semibold leading-none">{deckLine(f.deck, context(f, report.date, air))}</p>
         <div className="space-y-3 text-[.9375rem] text-dim">
-          <p><strong className="font-semibold text-paper">{s.analyzed.toLocaleString()} flights analyzed</strong>, on {s.airlines} airlines and {s.airports} airports.{report.issue && ` This one is Issue No. ${issueNo(report.issue)}.`}</p>
-          <p>{report.coverage.population}</p>
-          {isHome && !yesterday && !demo && <p>{longDate(report.date)} is the most recent day with complete federal records. Yesterday’s will follow in its own time.</p>}
+          {demo ? <>
+            <p><strong className="font-semibold text-paper">Not a daily winner. The reason there are any.</strong> This is Issue No. {issueNo(report.issue ?? 1)}, and it belongs to this flight for good.</p>
+            <p>Rebuilt by hand from the airline’s status page, public aircraft tracks and one of its passengers. It is scored like every other flight, but it is not an official record.</p>
+          </> : <><p><strong className="font-semibold text-paper">{s.analyzed.toLocaleString()} flights analyzed</strong>, on {s.airlines} airlines and {s.airports} airports.{report.issue && ` This one is Issue No. ${issueNo(report.issue)}.`}</p>
+          <p>{report.coverage.population}</p></>}
+          {isHome && !yesterday && <p>{longDate(report.date)} is the most recent day with complete federal records. Yesterday’s will follow in its own time.</p>}
           <button type="button" className="label min-h-11 text-amber underline underline-offset-4" onClick={() => (done ? (setDone(false), board.current?.replay()) : board.current?.skip())}>{done ? 'Turn the board again' : 'Skip to the result'}</button>
         </div>
       </div>

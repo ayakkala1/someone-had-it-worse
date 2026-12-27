@@ -43,12 +43,12 @@ const space = (gap: number | null) => (gap == null || gap < 20 ? 28 : Math.min(2
 export function Timeline({ f, date, air, reported, demo, title = 'A series of unfortunate events' }: { f: Flight; date: string; air: Airports; reported?: Report['reported']; demo?: boolean; title?: string }) {
   if (!f.tl.length) return null
   return (
-    <section className="paper on-paper py-20 sm:py-28">
+    <section className="paper on-paper overflow-x-clip py-20 sm:py-28">
       <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
         <div className="self-start lg:sticky lg:top-10">
           <h2 className="section-title">{title}</h2>
           <RouteMap f={f} air={air} className="mt-8" />
-          <p className="mt-6 max-w-[48ch] text-[.9375rem] text-faded">{demo ? 'Demonstration data, not an official record. The schedule, boarding and gate departures come from Alaska’s flight status page. The other times come from aircraft tracks by adsb.lol, and gate arrivals are approximate.' : 'Times are local to each airport and come from the flight’s own record. Boarding, announcements and reasons are not recorded, so they are not here.'}</p>
+          <p className="mt-6 max-w-[48ch] text-[.9375rem] text-faded">{demo ? 'Not an official record. The schedule, boarding and gate departures come from Alaska’s flight status page. The other times come from aircraft tracks by adsb.lol, and gate arrivals are approximate.' : 'Times are local to each airport and come from the flight’s own record. Boarding, announcements and reasons are not recorded, so they are not here.'}</p>
         </div>
         <ol className="relative">
           {entries(f, date, air, reported).map((e, i) => (

@@ -336,7 +336,8 @@ def test_issue_numbers_are_permanent(tmp_path):
     assert b.issue("2026-01-01", "OLD") == 4            # a backfill joins the end
     assert b.issue("2026-10-01", "Z") == 2              # corrected data keeps the number
     assert b.issued["2026-10-01"]["revised"] == ["X"]
-    assert b.issue("2026-12-21", "AS11-SEA-SJC") == 1   # the reservation is honoured
+    assert b.issue("2026-12-21", "WORSE") == 5          # somebody had it worse, and No. 1 stays with the story
+    assert "1" in b.reserved
 
 
 def test_faa_ignores_partial_closures():

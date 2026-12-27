@@ -68,7 +68,7 @@ export function HowPage({ site }: { site: Site }) {
             <p>Airlines report every domestic flight to the US Department of Transportation: gate times, wheels up, wheels down, gate returns, diversions and cancellations. We score all of them, about 22,000 a day.</p>
             <p>That record is published about six weeks after each month ends. A free source that covers the whole country the next morning does not exist, so the front page shows the latest complete day and says which day it is.</p>
             <p>Rankings use the unrounded score. The highest daily winner so far reached {index1(Math.max(...site.dates.map((d) => d[5])))}.</p>
-            <p><Link to="/report/demo" className="font-semibold underline underline-offset-4">See the demonstration report on AS11</Link>, the flight that started this.</p></div>
+            <p><Link to="/report/demo" className="font-semibold underline underline-offset-4">Read the story of AS11</Link>, the flight that started this.</p></div>
         </div>
       </div>
     </div>

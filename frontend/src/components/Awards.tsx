@@ -18,7 +18,6 @@ export const AWARD: Record<string, [name: string, why: string]> = {
 
 export function Awards({ report }: { report: Report }) {
   if (!report.awards.length) return null
-  const at = report.kind === 'demonstration' ? 'demo' : report.date
   return (
     <section className="wrap py-20 sm:py-28">
       <h2 className="section-title">The Daily Misery Awards</h2>
@@ -29,7 +28,7 @@ export function Awards({ report }: { report: Report }) {
           return (
             <li key={key} className="rowlink grid grid-cols-[2.25rem_1fr] items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-7 lg:grid-cols-[2.75rem_1.15fr_1.5fr_10.5rem]">
               <Picto name={key} className={`w-full ${good ? 'text-ontime' : 'text-amber'}`} />
-              <div><Link to={`/flight/${at}/${id}`} className="sign text-[1.75rem] uppercase after:absolute after:inset-0 sm:text-4xl">{AWARD[key][0]}</Link><p className="text-sm text-dim">{AWARD[key][1]}</p></div>
+              <div><Link to={`/flight/${report.date}/${id}`} className="sign text-[1.75rem] uppercase after:absolute after:inset-0 sm:text-4xl">{AWARD[key][0]}</Link><p className="text-sm text-dim">{AWARD[key][1]}</p></div>
               <FlapWord text={`${splitId(id).padEnd(8)} ${o}→${d}`} cols={16} className="col-span-2 lg:col-span-1" />
               <p className={`col-span-2 font-mono text-[.9375rem] font-bold uppercase lg:col-span-1 lg:text-right ${good ? 'text-ontime' : 'text-delayed'}`}>{metric}</p>
             </li>

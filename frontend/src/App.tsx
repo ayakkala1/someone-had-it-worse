@@ -30,6 +30,7 @@ export function App() {
   const body = () => {
     if (!page) return <ReportPage key="home" date={s.meta.latest} site={s} isHome />
     if (page === 'report' && a) return <ReportPage key={a} date={a} site={s} />
+    if (page === 'flight' && a === 'demo') return <ReportPage key="demo" date="demo" site={s} />     // its company there was invented
     if (page === 'flight' && a && b) return <FlightPage key={path} date={a} id={b} site={s} />
     if (page === 'archive') return <ArchivePage site={s} />
     if (page === 'how-it-works') return <HowPage site={s} />
