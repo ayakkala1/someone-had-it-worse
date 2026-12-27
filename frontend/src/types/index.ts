@@ -34,8 +34,11 @@ export interface Report {
 /** Mirrors pipeline/diversions.py. `al` is the airline that flew it, which may not be the one on the ticket. */
 export interface Diversion { al: string; fl: number; o: string; to: string; at: string; off: number; landed: number; onward_off: Num; onward_on: Num }
 export interface Diversions { date: string; source: string; source_url: string; seen: number; checked: number; flights: Diversion[] }
+/** Mirrors pipeline/suspects.py. Clocks are minutes since local midnight of the flight's day. `al` is the ticket, `op` who flew it. */
+export interface Suspect { al: string; fl: number; op: string; o: string; d: string; late: number; usual_off: number; usual_on: number; off: number; on: number; at: string | null; first_off: Num }
+export interface Suspects { source: string; source_url: string; days: Record<string, { compared: number; flights: Suspect[] }> }
 export type DateRow = [date: string, issue: number, id: string, delay: Num, status: Status, misery: number, analyzed: number, deck: [string, number]]
-export interface Meta { current: string | null; first: string; latest: string; lookup: string[]; shards: number; fields: (keyof Flight)[]; scoring: Scoring }
+export interface Meta { current: string | null; suspects?: string | null; first: string; latest: string; lookup: string[]; shards: number; fields: (keyof Flight)[]; scoring: Scoring }
 export interface Scoring {
   version: string
   delay: { weight: number; absolute_share: number; absolute_scale_min: number; relative_scale: number; grace_min: number }

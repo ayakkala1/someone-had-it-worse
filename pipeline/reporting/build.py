@@ -219,7 +219,9 @@ def refresh_meta() -> None:
     lk = DATA / "lookup"
     days = sorted(p.name for p in lk.iterdir() if p.is_dir()) if lk.exists() else []
     current = _load(DATA / "live/current.json", None)
+    suspects = _load(DATA / "indexes/suspects.json", {}).get("days", {})
     dump(DATA / "indexes/meta.json", {
+        "suspects": max(suspects, default=None),        # newest day with only an estimate (suspects.py)
         "current": current["date"] if current else None,
         "first": dates[0] if dates else None, "latest": dates[-1] if dates else None,
         "lookup": days, "shards": SHARDS, "fields": FIELDS, "scoring": CONFIG})

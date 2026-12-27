@@ -35,6 +35,10 @@ QUICK = re.compile(rb'"flight" *: *"(?:' + "|".join(AIRLINES).encode() + rb")\d"
 LEG = ["hex", "cs", "off", "on", "o", "d", "gap", "top", "alarm"]     # rows in the cached files
 LOW = 10_000        # feet: an end of a track above this says nothing about an airport
 NEAR = 10           # km
+THIN = 4000         # airliners seen in a day; about 5,800 is usual, and December 18, 2026 had 2,586
+BUSY = [0, 1, *range(12, 24)]     # UTC hours when at least 800 US flights leave, even at Christmas
+HOURLY = 300
+BLIND = 3 * 3600    # seconds
 
 
 @lru_cache
@@ -124,9 +128,12 @@ def _job(job) -> list[list]:
     files, out = _open(parts), []
     for at, n in places:
         raw = _read(files, at, n)
-        raw = zlib.decompress(raw, 47) if raw[:2] == b"\x1f\x8b" else raw
-        if QUICK.search(raw):       # most aircraft are not airliners; skip them before parsing
-            out += legs(json.loads(raw))
+        try:
+            raw = zlib.decompress(raw, 47) if raw[:2] == b"\x1f\x8b" else raw
+            if QUICK.search(raw):       # most aircraft are not airliners; skip them before parsing
+                out += legs(json.loads(raw))
+        except (zlib.error, ValueError) as e:       # one aircraft's file, damaged before it was posted
+            print(f"::warning::skipped a damaged track file: {e}")
     for f, _ in files:
         f.close()
     return out
@@ -140,6 +147,29 @@ def extract(parts: list[Path], workers: int) -> list[list]:
         return sorted((leg for got in ex.map(_job, jobs) for leg in got), key=lambda x: (x[0], x[2]))
 
 
+def merge(main: list[list], spare: list[list]) -> list[list]:
+    """Fill a day that was posted incomplete from the project's second copy of it.
+
+    The copies cut flights at slightly different moments. Where two overlap, the one seen from
+    end to end is kept, and otherwise the main one.
+    """
+    off, on, o, d, gap = (LEG.index(k) for k in ("off", "on", "o", "d", "gap"))
+    # Out of sight this long, a track has usually swallowed a landing and another takeoff.
+    pool = [(not (x[o] and x[d]), n, x) for n, legs_ in enumerate((main, spare)) for x in legs_ if not (n and x[gap] >= BLIND)]
+    kept: dict[str, list[list]] = {}
+    for _, _, x in sorted(pool, key=lambda p: (p[0], p[1], p[2][off])):
+        mine = kept.setdefault(x[0], [])
+        if all(x[off] >= y[on] or x[on] <= y[off] for y in mine):
+            mine.append(x)
+    return sorted((x for mine in kept.values() for x in mine), key=lambda x: (x[0], x[off]))
+
+
+def thin(rows: list[list]) -> bool:
+    """Whether aircraft, or some busy US hours, are missing from a day."""
+    hours = [int(x[LEG.index("off")] // 3600 % 24) for x in rows]
+    return len({x[0] for x in rows}) < THIN or min(map(hours.count, BUSY)) < HOURLY
+
+
 class Tracks:
     def __init__(self, cache: str | Path = ".cache/tracks", workers: int = 4):
         self.cache, self.workers = Path(cache), workers
@@ -150,8 +180,8 @@ class Tracks:
     def have(self, day: str) -> bool:
         return self.path(day).exists()
 
-    def _assets(self, day: str) -> list[dict]:
-        tag = f"v{day.replace('-', '.')}-planes-readsb-prod-0"
+    def _assets(self, day: str, copy: str = "prod") -> list[dict]:
+        tag = f"v{day.replace('-', '.')}-planes-readsb-{copy}-0"
         # The token only raises GitHub's request limit; it is not sent to the download host.
         token = os.environ.get("GITHUB_TOKEN")
         r = requests.get(f"https://api.github.com/repos/{REPO.format(y=day[:4])}/releases/tags/{tag}", timeout=60,
@@ -168,25 +198,34 @@ class Tracks:
         """Legs in one UTC day. Only the small result is kept; the download is deleted."""
         Date.fromisoformat(day)
         if not self.have(day):
-            self.cache.mkdir(parents=True, exist_ok=True)
-            parts = []
-            try:
-                for a in self._assets(day):
-                    path = self.cache / f"{day}.{len(parts)}.part"
-                    parts.append(path)
-                    digest = hashlib.sha256()
-                    with requests.get(a["browser_download_url"], stream=True, timeout=120) as r, open(path, "wb") as f:
-                        r.raise_for_status()
-                        for chunk in r.iter_content(1 << 20):
-                            f.write(chunk)
-                            digest.update(chunk)
-                    if path.stat().st_size != a["size"] or a.get("digest") not in (None, f"sha256:{digest.hexdigest()}"):
-                        raise ProviderUnavailable(f"Corrupt adsb.lol download for {day}")
-                self.save(day, extract(parts, self.workers))
-            finally:
-                for p in parts:
-                    p.unlink(missing_ok=True)
+            rows = self._fetch(day)
+            if thin(rows):
+                try:
+                    rows = merge(rows, self._fetch(day, "staging"))
+                except ProviderUnavailable as e:
+                    print(f"::warning::{day} is incomplete, and {e}")
+            self.save(day, rows)
         return [dict(zip(LEG, row)) for row in json.loads(self.path(day).read_text())]
+
+    def _fetch(self, day: str, copy: str = "prod") -> list[list]:
+        self.cache.mkdir(parents=True, exist_ok=True)
+        parts = []
+        try:
+            for a in self._assets(day, copy):
+                path = self.cache / f"{day}.{len(parts)}.part"
+                parts.append(path)
+                digest = hashlib.sha256()
+                with requests.get(a["browser_download_url"], stream=True, timeout=120) as r, open(path, "wb") as f:
+                    r.raise_for_status()
+                    for chunk in r.iter_content(1 << 20):
+                        f.write(chunk)
+                        digest.update(chunk)
+                if path.stat().st_size != a["size"] or a.get("digest") not in (None, f"sha256:{digest.hexdigest()}"):
+                    raise ProviderUnavailable(f"Corrupt adsb.lol download for {day}")
+            return extract(parts, self.workers)
+        finally:
+            for p in parts:
+                p.unlink(missing_ok=True)
 
     def save(self, day: str, rows: list[list]) -> None:
         self.cache.mkdir(parents=True, exist_ok=True)

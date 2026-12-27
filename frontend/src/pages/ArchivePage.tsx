@@ -45,6 +45,7 @@ export function ArchivePage({ site }: { site: Site }) {
         <ul><Exhibit to="/report/demo" no={1} id="AS11-SEA-SJC" date="2026-12-21" delay={null} status="DELAYED" original /></ul>
         <div className="max-w-[55ch]"><h2 id="first" className="text-4xl uppercase sm:text-5xl">The one that started it</h2><p className="mt-4 text-dim">No. 001 belongs to Alaska Airlines 11, Seattle to San Jose, on December 21, 2026. It was never entered for a prize. It was five and a half hours late, went back to the gate once, and is the reason this museum exists. Somebody still had it worse. The other exhibits are about them.</p></div>
       </section>
+      {site.meta.suspects && site.meta.suspects > site.meta.latest && <p className="mt-10">Looking for something after {longDate(site.meta.latest)}? <Link to="/suspects" className="font-semibold underline underline-offset-4">See the unofficial suspects</Link>.</p>}
       <div role="group" aria-label="Order" className="mt-12 inline-flex flex-wrap border-2 border-paper">
         {ORDERS.map((o) => <button key={o} type="button" aria-pressed={order === o} onClick={() => setOrder(o)} className="sign min-h-11 px-4 text-xl uppercase aria-pressed:bg-paper aria-pressed:text-terminal">{o}</button>)}
       </div>

@@ -1,12 +1,13 @@
 # Data sources
 
-Checked on December 23, 2026. Prices and terms change; follow the links before relying on them.
+Checked on December 23, 2026; adsb.lol again on December 27. Prices and terms change; follow the links before relying on them.
 
 ## Decision
 
 - **Daily reports: BTS Marketing Carrier On-Time Performance.** It is the only free source found that records schedules, gate times, taxi times, gate returns, diversions and cancellations for nearly every US domestic flight.
 - **Live strip: FAA NAS Status.** It is free and needs no key, but it describes airports, not flights.
-- **Recent diversions: adsb.lol aircraft tracks.** Free and about two days old, but they show only where aircraft went. They feed one separate page and never the Misery Index.
+- **Recent diversions: adsb.lol aircraft tracks.** Free and about two days old, but they show only where aircraft went. They feed two separate pages, diversions and unofficial suspects, and never the daily reports.
+- **Months BTS has not published: estimated from the same tracks**, as up to five unofficial suspects a day. An official month replaces them.
 - **Yesterday's flights, nationwide, for free: not available.** The site says so instead of pretending. An optional AeroAPI provider can cover roughly one airport a day.
 
 ## Comparison
@@ -53,6 +54,29 @@ Using destinations from BTS, this listed 57 diversions on October 1, of which 56
 Diversions are often emergencies, so the page has no scores or jokes. Flights that signalled an emergency, or that are in `exclusions.json`, are left out. A medical emergency that was not signalled can still appear, as a plain diversion.
 
 Regional flights appear under the airline that flew them, because tracks do not name the airline on the ticket.
+
+### Unofficial suspects
+
+`pipeline/suspects.py` lists the flights that seem to have had the worst of each day since the last official month. Tracks have no timetable, so "late" means later than the same flight number on the same route usually lands, in the seven days either side. The Misery Index only orders the list, and is not shown. Cancellations, returns to the gate and long waits before takeoff cannot be seen.
+
+A flight that leaves so late that it would share the sky with the next day's gets another callsign. In the October 2026 records American's letter stands for the thousands (P 0, Q 1000, R 2000, G 3000, so `AAL180Q` is AA1180; 98 of 98 right). United and Delta add a letter to the number (59 of 61). Regional airlines' codes follow no rule we found, so American is overrepresented. Airports with no flights in the newest official month are ignored, because some airlines also fly freight.
+
+Checked against BTS. The method was tuned on October 23 to 31, so only October 17 to 22 is a fair test:
+
+| | October 17 to 22 | October 23 to 31 |
+|---|---|---|
+| Listed flights | 30 | 45 |
+| Really more than three hours late | 29 | 45 |
+| In the real top ten | 14 | 27 |
+| Real No. 1 was listed | 1 day of 6 | 4 days of 9 |
+
+The miss in the first column, WN4481 on October 20, had been moved to the evening by its airline and left on time.
+
+A flight is held back, with the reason in `data/review/suspects.json`, if it signalled an emergency, is in `exclusions.json`, or used an aircraft that is in an NTSB case or was then not seen carrying passengers for three days (seven if it was seen again and nothing had gone wrong). A flight that landed somewhere else is also held unless [airport weather records](https://mesonet.agron.iastate.edu/request/download.phtml) show bad weather where it was going: visibility under 3 miles, a ceiling under 1,000 feet, gusts of 30 knots, thunder, snow, ice or heavy rain. Otherwise the cause could be a sick passenger or a fault. Bad weather does not rule those out, so one can still slip through.
+
+Some days are incomplete at the source. When a day has too few aircraft, or a busy hour with under 300 takeoffs, the second copy that adsb.lol posts is merged in. That repaired December 18, 2026. It did not help November 13 (nothing after about 4 pm Eastern) or November 26 (about a quarter of flights after 7 pm), so those days list nobody.
+
+`python -m pipeline tracks <dates>` downloads days, and `python -m pipeline suspects <dates>` builds them. A date needs its own day and the next, and is better with seven either side. Run a date again once later days exist. This is not yet part of the daily workflow.
 
 The AS11 demonstration (`data/fixtures/demo.json`) is entered by hand for aircraft N468AS, Pacific time. [Alaska's status page](https://www.alaskaair.com/status/11/2026-12-21) gives the schedule (18:33 to 20:46), boarding (21:40), both gate departures (22:20 and 00:15) and the return to the gate. Tracks give the time it was back (23:05), takeoff (00:45), landing (02:17) and stopping in San Jose (02:23).
 
