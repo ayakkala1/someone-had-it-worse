@@ -6,7 +6,8 @@ import pytest
 
 from pipeline import suspects as s
 from pipeline.diversions import Clock, shift
-from pipeline.providers import weather
+from pipeline.providers import faa, weather
+from pipeline.providers.base import ProviderUnavailable
 from pipeline.reference.tails import tail
 
 AIR = json.loads(open("data/reference/airports.json").read())
@@ -188,6 +189,64 @@ def test_days_are_added_to_what_is_published(tmp_path):
     s.publish([day("2026-12-01", {})], a, b)
     assert list(json.loads(a.read_text())["days"]) == ["2026-12-01", "2026-12-02"]
     assert "why" not in a.read_text() and json.loads(b.read_text()) == {"2026-12-02": {"AA1-BOS-JFK": "why"}}
+
+
+class Cached:
+    def __init__(self, *days): self.held = days
+    def days(self): return sorted(self.held)
+
+
+def test_only_days_that_would_change_are_built():
+    span = lambda a, b: [shift(DAY, n) for n in range(a, b + 1)]  # noqa: E731
+    tracks = Cached(*span(-8, 1))
+    # The newest file only ends the day before it.
+    assert s.due(tracks, {}, shift(DAY, -30)) == span(-8, 0)
+    assert s.due(Cached(*span(-3, 1)), {}, shift(DAY, -30)) == []         # too little to compare with
+    done = {d: {"days": 9} for d in span(-8, 0)}
+    assert s.due(tracks, done, shift(DAY, -30)) == span(-7, -1)      # ten days around these now
+    assert s.due(tracks, {d: {"days": 10} for d in done}, shift(DAY, -30)) == []
+    assert s.due(tracks, {}, DAY) == []           # official
+
+
+FLIGHT = {"al": "AA", "fl": 1, "o": "BOS", "d": "JFK"}
+
+
+@pytest.mark.parametrize("reported, listed, left", [
+    ({}, [], 2), ({"2026-12-02": {1}}, [], 1), ({"2026-12-03": {1}}, [], 1), ({"2026-12-01": {1}, "2026-12-04": {1}}, [], 2), ({}, ["AA1-BOS-JFK"], 1),
+])
+def test_a_published_flight_goes_once_an_incident_is_known(reported, listed, left, tmp_path, monkeypatch):
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    flights = [FLIGHT, FLIGHT | {"fl": 11}]
+    s.publish([{"date": "2026-12-02", "compared": 5, "days": 9, "flights": flights, "held": {}}], a, b)
+    real = s.json.loads
+    monkeypatch.setattr(s.json, "loads", lambda t: {"2026-12-02": listed} if '"2026-01-03"' in t else real(t))
+    s.publish([], a, b, "2026-11-30", reported)
+    assert len(real(a.read_text())["days"]["2026-12-02"]["flights"]) == left
+    assert ("AA1-BOS-JFK" in b.read_text()) == (left == 1)
+
+
+def test_official_days_leave_the_estimates(tmp_path):
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    s.publish([{"date": d, "compared": 5, "days": 9, "flights": [FLIGHT], "held": {}} for d in ("2026-11-30", "2026-12-01")], a, b)
+    s.publish([], a, b, "2026-11-30")
+    assert list(json.loads(a.read_text())["days"]) == ["2026-12-01"]
+
+
+def test_the_faas_incident_statements():
+    got = faa.parse_statements("""<h3>December 21, 2026</h3><p><strong>Orlando&nbsp;</strong></p><p>American Airlines Flight 2821 landed safely</p>
+        <h3>December 20, 2026</h3><p>A Cessna 172 landed on Highway 70.</p><h3>December 15, 2026</h3><p>Airlines Flight 8 struck the tail
+        of Endeavor <b>Flight&nbsp;5264</b>.</p><h3>Other information</h3>""")
+    assert got == {"2026-12-21": {2821}, "2026-12-20": set(), "2026-12-15": {8, 5264}}
+
+
+def test_unreadable_statements_stop_the_update(monkeypatch):
+    class Page:
+        text = "<html>Access denied</html>"
+        def raise_for_status(self): pass
+    monkeypatch.setattr(faa.requests, "get", lambda *a, **k: Page)
+    monkeypatch.setattr(Page, "raise_for_status", staticmethod(lambda: None))
+    with pytest.raises(ProviderUnavailable):
+        faa.statements()
 
 
 @pytest.mark.parametrize("address, reg", [("a00001", "N1"), ("a00002", "N1A"), ("adf7c7", "N99999"), ("a00724", "N1000Z"), ("a00725", "N10000"),
