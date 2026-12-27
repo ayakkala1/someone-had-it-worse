@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { addMonths } from '../utils/format'
 import { Calendar } from './DatePicker'
 
-const range = { min: '2026-01-01', max: '2026-12-25', has: (d: string) => d >= '2026-01-01' && d <= '2026-12-25' }
+const range = { min: '2026-01-01', max: '2026-12-25', latest: '2026-10-31', has: (d: string) => d >= '2026-01-01' && d <= '2026-12-25' }
 const draw = (at: string) => renderToStaticMarkup(<Calendar at={at} date="2026-11-06" range={range} move={() => {}} onPick={() => {}} />)
 const links = (html: string) => [...html.matchAll(/\/report\/([\d-]+)/g)].map((x) => x[1])
 
@@ -15,8 +15,15 @@ it('links every day of the month that has a page, and no others', () => {
 
 it('starts the month on the right weekday and marks the day being read', () => {
   expect(draw('2026-12-06')).toMatch(/<a style="grid-column-start:3"[^>]*data-day="2026-12-01"|data-day="2026-12-01"[^>]*grid-column-start:3/)
-  expect(draw('2026-11-20')).toMatch(/aria-label="Friday, November 6, 2026" aria-current="date"/)
+  expect(draw('2026-11-20')).toMatch(/aria-label="Friday, November 6, 2026, unofficial" aria-current="date"/)
   expect(draw('2026-12-06')).not.toContain('aria-current')
+})
+
+it('checks off the days with official records, and only those', () => {
+  const checks = (html: string) => html.match(/<svg[^>]*absolute/g)?.length ?? 0
+  expect(checks(draw('2026-10-06'))).toBe(31)
+  expect(draw('2026-10-06')).toContain('October 31, 2026, official')
+  expect(checks(draw('2026-11-06'))).toBe(0)
 })
 
 it('does not turn past the first or last month', () => {

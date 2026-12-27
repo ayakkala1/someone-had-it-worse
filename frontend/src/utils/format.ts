@@ -31,6 +31,8 @@ export const passDate = (d: string) => `${d.slice(8)} ${fmt(utc(d), { month: 'sh
 export const weekday = (d: string, plus = 0) => fmt(utc(addDays(d, plus)), { weekday: 'long' })
 /** Whether a day has only estimates: the official records have not reached it, but aircraft tracks have. */
 export const unofficial = (d: string, m: Pick<Meta, 'latest' | 'suspects'>) => /^\d{4}-\d\d-\d\d$/.test(d) && d > m.latest && !!m.suspects && d <= m.suspects
+/** The newest day with a page: an estimate while the official records are behind. */
+export const newest = (m: Pick<Meta, 'latest' | 'suspects'>) => (m.suspects && m.suspects > m.latest ? m.suspects : m.latest)
 export const localToday = () => { const n = new Date(); return `${n.getFullYear()}-${p2(n.getMonth() + 1)}-${p2(n.getDate())}` }
 
 export const issueNo = (n: number) => String(n).padStart(3, '0')

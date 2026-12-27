@@ -5,7 +5,7 @@ import { Footer } from './components/Footer'
 import { ReportPage } from './pages/ReportPage'
 import { getAirports, getJSON, getMeta, useLoad } from './utils/data'
 import type { DateRow, Meta } from './types'
-import { unofficial } from './utils/format'
+import { newest, unofficial } from './utils/format'
 import { Link, usePath } from './utils/router'
 
 const FlightPage = lazy(() => import('./pages/FlightPage').then((m) => ({ default: m.FlightPage })))
@@ -29,9 +29,9 @@ export function App() {
 
   const s = site.data
   const [, page, a, b] = path.split('/')
-  const dated = page === 'report' ? a : page === undefined || page === '' ? s.meta.latest : undefined
+  const dated = page === 'report' ? a : page === undefined || page === '' ? newest(s.meta) : undefined
   const body = () => {
-    if (!page) return <ReportPage key="home" date={s.meta.latest} site={s} isHome />
+    if (!page) return unofficial(newest(s.meta), s.meta) ? <SuspectDay key="home" date={newest(s.meta)} site={s} isHome /> : <ReportPage key="home" date={s.meta.latest} site={s} isHome />
     if (page === 'report' && a && unofficial(a, s.meta)) return <SuspectDay key={a} date={a} site={s} />
     if (page === 'report' && a) return <ReportPage key={a} date={a} site={s} />
     if (page === 'flight' && a === 'demo') return <ReportPage key="demo" date="demo" site={s} />     // its company there was invented

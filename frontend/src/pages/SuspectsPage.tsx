@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Site } from '../App'
+import { LiveStrip } from '../components/Reveal'
 import { Loading, Notice } from '../components/States'
 import { useTitle } from '../hooks'
 import type { Airports, Num, Suspect, Suspects } from '../types'
@@ -72,14 +73,14 @@ export function SuspectsPage({ site: { air, meta } }: { site: Site }) {
   )
 }
 
-/** A day the records have not reached, in the place its report will take. */
-export function SuspectDay({ date, site: { air, meta } }: { date: string; site: Site }) {
-  useTitle(`${longDate(date)} | Someone Had It Worse`)
+/** A day the records have not reached, in the place its report will take. The newest one is the front page. */
+export function SuspectDay({ date, site: { air, meta }, isHome = false }: { date: string; site: Site; isHome?: boolean }) {
+  useTitle(isHome ? 'Someone Had It Worse: Daily Flight Misery Report' : `${longDate(date)} | Someone Had It Worse`)
   const v = useLoad(() => getJSON<Suspects>('indexes/suspects.json'), [])
   if (v.state === 'loading') return <Loading />
   const day = v.state === 'ready' ? v.data.days[date] : undefined
   if (!day) return <Notice word="Delayed" title="That day did not load."><p>Reload the page to try again.</p></Notice>
-  return (
+  return <>
     <div className="wrap pb-14 pt-8 sm:pb-20 sm:pt-10">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h1 className="text-[clamp(2.5rem,7vw,5.25rem)] uppercase">{monthDay(date)}’s unofficial suspects</h1>
@@ -88,5 +89,12 @@ export function SuspectDay({ date, site: { air, meta } }: { date: string; site: 
       <p className="mb-10 mt-4 max-w-[62ch] text-dim">Official flight records stop at {longDate(meta.latest)}, so this day has no winner yet. {day.flights.length > 0 && 'These are our best guesses from aircraft tracks. '}<Link to="/suspects" className="text-paper underline underline-offset-4">How we guess</Link></p>
       <SuspectList flights={day.flights} air={air} />
     </div>
-  )
+    {isHome && <LiveStrip air={air} current={meta.current} />}
+    {isHome && <aside aria-label="Latest official report" className="border-y border-steel bg-charcoal">
+      <div className="wrap flex flex-wrap items-baseline gap-x-8 gap-y-2 py-4">
+        <p>The latest official report is for {longDate(meta.latest)}.</p>
+        <Link to={`/report/${meta.latest}`} className="font-semibold underline underline-offset-4">See that day’s unluckiest flight</Link>
+      </div>
+    </aside>}
+  </>
 }

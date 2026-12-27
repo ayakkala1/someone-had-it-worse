@@ -5,7 +5,9 @@ import { Link } from '../utils/router'
 
 export const Arrow = ({ d }: { d: 'l' | 'r' }) => <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden><path d={d === 'l' ? 'M11 3 2 12l9 9v-6h11V9H11z' : 'm13 3 9 9-9 9v-6H2V9h11z'} fill="currentColor" /></svg>
 
-interface Range { min: string; max: string; has: (d: string) => boolean }
+/** `latest` is the last day with official records. Days after it have only estimates. */
+interface Range { min: string; max: string; latest: string; has: (d: string) => boolean }
+const Official = ({ className = '' }: { className?: string }) => <svg viewBox="0 0 12 9" className={`h-2 w-[.6875rem] ${className}`} aria-hidden><path d="M4.500 9 0 4.700l2-2 2.500 2.400L10 0l2 1.900z" fill="currentColor" /></svg>
 const KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 const clamp = (d: string, { min, max }: Range) => (d < min ? min : d > max ? max : d)
 
@@ -41,7 +43,7 @@ export function DatePicker({ date, ...range }: { date: string } & Range) {
 
 export function Calendar({ at, date, range, move, onPick }: { at: string; date: string; range: Range; move: (d: string) => void; onPick: () => void }) {
   const grid = useRef<HTMLDivElement>(null)
-  const { min, max, has } = range
+  const { min, max, latest, has } = range
   const first = `${at.slice(0, 7)}-01`
   const blanks = new Date(`${first}T00:00:00Z`).getUTCDay()
   const days = Array.from({ length: 31 }, (_, i) => addDays(first, i)).filter((d) => d.slice(0, 7) === at.slice(0, 7))
@@ -68,11 +70,12 @@ export function Calendar({ at, date, range, move, onPick }: { at: string; date: 
       {days.map((d, i) => {
         const day = +d.slice(8), style = i ? undefined : { gridColumnStart: blanks + 1 }
         return has(d)
-          ? <Link key={d} to={`/report/${d}`} data-day={d} tabIndex={d === at ? 0 : -1} style={style} aria-label={fullDate(d)} aria-current={d === date ? 'date' : undefined}
+          ? <Link key={d} to={`/report/${d}`} data-day={d} tabIndex={d === at ? 0 : -1} style={style} aria-label={`${fullDate(d)}, ${d <= latest ? 'official' : 'unofficial'}`} aria-current={d === date ? 'date' : undefined}
               onClick={(e) => { if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) onPick() }}
-              className="grid h-11 place-items-center hover:bg-terminal hover:text-amber focus-visible:-outline-offset-3 aria-[current]:bg-terminal aria-[current]:text-amber">{day}</Link>
+              className="relative grid h-11 place-items-center hover:bg-terminal hover:text-amber focus-visible:-outline-offset-3 aria-[current]:bg-terminal aria-[current]:text-amber">{day}{d <= latest && <Official className="absolute bottom-[.1875rem]" />}</Link>
           : <span key={d} style={style} className="grid h-11 place-items-center opacity-25" aria-hidden>{day}</span>
       })}
     </div>
+    <p className="label mt-3 flex items-center justify-between border-t-4 border-terminal pt-3"><span className="flex items-center gap-1.5"><Official />Official</span><span>No check: unofficial</span></p>
   </>
 }
