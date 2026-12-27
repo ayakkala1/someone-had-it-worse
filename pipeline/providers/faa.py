@@ -1,7 +1,8 @@
-"""FAA National Airspace System status: free, public, no key.
+"""Two free public FAA pages, no key: airport status, and statements on incidents.
 
-Airport conditions only. It says nothing about individual flights, so the site
+The status feed says nothing about individual flights, so the site
 shows it as a labelled live strip and never feeds it to the Misery Index.
+Incident statements only keep flights off the estimated days (suspects.py).
 """
 from __future__ import annotations
 
@@ -11,7 +12,10 @@ from datetime import datetime, timezone
 
 import requests
 
+from .base import ProviderUnavailable
+
 URL = "https://nasstatus.faa.gov/api/airport-status-information"
+STATEMENTS = "https://www.faa.gov/newsroom/statements/accident_incidents"
 
 
 def _t(node, tag):
@@ -47,3 +51,27 @@ def fetch() -> dict:
     r = requests.get(URL, timeout=30)
     r.raise_for_status()
     return parse(r.text)
+
+
+def parse_statements(html: str) -> dict[str, set[int]]:
+    """Date -> every flight number the FAA names under it. Airlines are ignored: it names regional flights
+    in too many ways, and holding a namesake costs nothing."""
+    parts = re.split(r"<h\d[^>]*>\s*([A-Z][a-z]+ \d{1,2}, 20\d\d)\s*</h\d>", html)
+    out: dict[str, set[int]] = {}
+    for when, body in zip(parts[1::2], parts[2::2]):
+        text = re.sub(r"&nbsp;|<[^>]+>|\s+", " ", body)
+        out.setdefault(datetime.strptime(when, "%B %d, %Y").date().isoformat(), set()).update(
+            int(n) for n in re.findall(r"\b[Ff]lights?\s+(\d{1,4})\b", text))
+    return out
+
+
+def statements() -> dict[str, set[int]]:
+    try:
+        r = requests.get(STATEMENTS, timeout=60)
+        r.raise_for_status()
+    except requests.RequestException as e:
+        raise ProviderUnavailable(f"the FAA incident statements could not be read ({type(e).__name__})") from e
+    got = parse_statements(r.text)
+    if not any(got.values()):
+        raise ProviderUnavailable("the FAA incident statements have changed: no flights found")
+    return got

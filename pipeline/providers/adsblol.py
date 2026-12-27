@@ -180,6 +180,9 @@ class Tracks:
     def have(self, day: str) -> bool:
         return self.path(day).exists()
 
+    def days(self) -> list[str]:
+        return sorted(p.stem[5:] for p in self.cache.glob("legs_*.json"))
+
     def _assets(self, day: str, copy: str = "prod") -> list[dict]:
         tag = f"v{day.replace('-', '.')}-planes-readsb-{copy}-0"
         # The token only raises GitHub's request limit; it is not sent to the download host.

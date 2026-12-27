@@ -1,7 +1,8 @@
 name: Publish
 
 # One workflow: refresh data, test, build, deploy.
-#   Every 6 hours  FAA conditions are refreshed, and BTS is checked for a new month.
+#   Every 6 hours  FAA conditions are refreshed, BTS is checked for a new month, and new days of
+#                  aircraft tracks are read for the diversions and unofficial suspects.
 #   Manually       backfill any published month, or change how long lookups are kept.
 on:
   push:
@@ -43,9 +44,9 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
-      contents: write     # commits new daily reports
+      contents: write     # commits new daily reports and estimates
       pages: read
     steps:
       - uses: actions/checkout@v7
@@ -74,15 +75,37 @@ jobs:
         continue-on-error: true
         run: python -m pipeline auto
 
+      # Diverted flights from adsb.lol tracks. Each new day is one 3.5 GB download, deleted
+      # once read; the cache holds only the small result. Until a week of routes has built up,
+      # a run fetches two missing days and the page says there is nothing to show.
+      - uses: actions/cache@v6
+        with:
+          path: .cache/tracks
+          key: tracks-${{ github.run_id }}
+          restore-keys: tracks-
+      - name: Find diverted flights
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m pipeline diversions --history 2
+
+      # Estimates for days BTS has not published, from the same tracks. Downloads no more of them.
+      - name: Estimate the unluckiest flights since
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python -m pipeline suspects
+
       - name: Commit new reports
         run: |
           git add data/reports data/indexes data/review data/reference/ntsb.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Add daily reports"
-          # Someone may have pushed while this was building.
-          git pull --rebase origin "$GITHUB_REF_NAME"
+          git commit -m "Update daily reports and estimates"
+          # Someone may have pushed while this was building. If that was another run of this
+          # workflow, it wrote the same files, and the newer ones win ("theirs", in a rebase).
+          git pull --rebase -X theirs origin "$GITHUB_REF_NAME"
           git push
 
       # Rebuilt only when the data or the scoring changes; otherwise restored.
@@ -98,21 +121,6 @@ jobs:
       - name: Snapshot live airport conditions
         continue-on-error: true
         run: python -m pipeline live
-
-      # Diverted flights from adsb.lol tracks. Each new day is one 3.5 GB download, deleted
-      # once read; the cache holds only the small result. Until a week of routes has built up,
-      # a run fetches two missing days and the page says there is nothing to show.
-      - uses: actions/cache@v6
-        with:
-          path: .cache/tracks
-          key: tracks-${{ github.run_id }}
-          restore-keys: tracks-
-      - name: Find diverted flights
-        continue-on-error: true
-        timeout-minutes: 25
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python -m pipeline diversions --history 2
 
       # Optional and off by default. See docs/data-sources.md before enabling.
       # The dated cache means one paid fetch a day, however often this runs.

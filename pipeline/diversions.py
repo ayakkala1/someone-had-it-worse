@@ -24,6 +24,7 @@ from .reference.timezones import zone
 # required: airlines run different schedules by weekday. Replayed on official records for four
 # months of 2026, a full week let through 10 false diversions; the day after alone, over 600.
 HISTORY = 7
+KEEP = 14               # days before this one to leave in the cache: suspects.py compares a week either side
 SIGHTINGS = 2
 SEAM = 180          # seconds either side of midnight UTC, where one file ends and the next begins
 UNSEEN = 600        # seconds out of sight; longer, and it may have landed somewhere unrecorded
@@ -129,6 +130,6 @@ def build(tracks, date: str, fetch: int) -> dict:
     flown = [x for mine in planes.values() for x in mine
              if x["o"] and CALLSIGN.match(x["cs"]) and clock.day(x["off"], x["o"]) == date]
     checked = sum((x["cs"], x["o"]) in routes and bool(x["d"]) for x in flown)
-    tracks.prune(set(days))
+    tracks.prune({shift(date, n) for n in range(-KEEP, 2)})
     return {"date": date, "source": "adsb.lol", "source_url": PAGE, "seen": len(flown), "checked": checked,
             "flights": find(planes, routes, clock, date, set(listed.get(date, [])))}

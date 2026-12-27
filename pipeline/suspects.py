@@ -204,13 +204,25 @@ def in_service(x: dict) -> bool:
     return x["cs"][:3] in AIRLINES and not (m and int(m[2]) >= CARGO) and (x["o"] is None or x["o"] != x["d"])
 
 
-def hold(row: dict, planes: dict[str, list[dict]], end: float, listed: set[str], cases: dict[str, set[str]], weather) -> str:
+def named(fl: int, o: str, d: str, listed: set) -> str:
+    """Why a flight number is barred, or "". `listed` mixes ids from exclusions.json with bare numbers from the FAA."""
+    if any(isinstance(i, str) and (i[2:] == f"{fl}-{o}-{d}" or i[2:].startswith(f"{fl}-{o}-{d}-")) for i in listed):
+        return "listed in exclusions.json"
+    return "in an FAA incident statement" if fl in listed else ""
+
+
+def barred(date: str, reported: dict[str, set[int]]) -> set:
+    """Flights on a day that are known to have had an incident. A late one can have it the next day."""
+    listed = json.loads(Path("data/reference/exclusions.json").read_text()).get(date, [])
+    return {*listed, *reported.get(date, ()), *reported.get(shift(date, 1), ())}
+
+
+def hold(row: dict, planes: dict[str, list[dict]], end: float, listed: set, cases: dict[str, set[str]], weather) -> str:
     """Why a flight is kept off the page, or "". The tests official days get (accidents.py, ntsb.py), and one more:
     a flight that went elsewhere in good weather had some other trouble, perhaps a sick passenger, that no track shows."""
     first = row["first"]
-    number = f"{int(CALLSIGN.match(row['cs'])[2])}-{row['o']}-{row['d']}"
-    if any(i[2:] == number or i[2:].startswith(number + "-") for i in listed):
-        return "listed in exclusions.json"
+    if why := named(int(CALLSIGN.match(row["cs"])[2]), row["o"], row["d"], listed):
+        return why
     if row["alarm"] or first is not None and first["alarm"]:
         return "signalled an emergency"
     # The aircraft that turned back is the one to ask about, as well as the one that finished the trip.
@@ -239,7 +251,8 @@ def blind(days: dict[str, list[dict]], date: str) -> bool:
     return min(seen[h] for h in range(14)) < HOURLY
 
 
-def build(tracks, date: str, ticket: dict, records: list, typical_taxi: dict, served: set[str] | None = None) -> dict:
+def build(tracks, date: str, ticket: dict, records: list, typical_taxi: dict, served: set[str] | None = None,
+          reported: dict[str, set[int]] | None = None) -> dict:
     """The candidates for one US day. Uses whichever days around it are already downloaded.
     `served` is the airports with passenger flights: airlines here also fly freight, from others."""
     days = {d: tracks.day(d) for n in range(-WINDOW, WINDOW + 2) if tracks.have(d := shift(date, n))}
@@ -247,13 +260,13 @@ def build(tracks, date: str, ticket: dict, records: list, typical_taxi: dict, se
     if missing or len(days) < SEEN + 2:
         raise LookupError(f"tracks for {', '.join(missing) or 'enough nearby days'} have not been downloaded")
     if blind(days, date):
-        return {"date": date, "compared": 0, "days": len(days) - 2, "flights": [], "held": {}}
+        return {"date": date, "compared": 0, "days": len(days), "flights": [], "held": {}}
     airports = json.loads(Path("data/reference/airports.json").read_text())
     clock, weather = Clock(airports), Weather()
     planes = join(days)
     end = max(x["on"] for mine in planes.values() for x in mine)
     found = estimate(trips(planes, clock, airports), date, typical_taxi)
-    listed = set(json.loads(Path("data/reference/exclusions.json").read_text()).get(date, []))
+    listed = barred(date, reported or {})
     cases = defaultdict(set)
     for when, reg, case in records:
         if when in {shift(date, n) for n in (-1, 0, 1)}:
@@ -278,17 +291,33 @@ def build(tracks, date: str, ticket: dict, records: list, typical_taxi: dict, se
                     "usual_off": round(row["usual_off"]), "usual_on": round(row["usual_on"]),
                     "off": row["off"] - day, "on": row["on"] - day, "at": row["at"],
                     "first_off": first["off"] - day if first is not None and first["sure"] else None})
-    return {"date": date, "compared": len(found), "days": len(days) - 2, "flights": out, "held": held}
+    return {"date": date, "compared": len(found), "days": len(days), "flights": out, "held": held}
 
 
-def publish(built: list[dict], path: Path, review: Path) -> None:
-    """Add days to the published list. Why flights were held is for people, not the site."""
-    for file, part in ((path, "flights"), (review, "held")):
-        have = json.loads(file.read_text()) if file.exists() else {}
-        days = have.get("days", {}) if part == "flights" else have
-        for b in built:
-            days[b["date"]] = {k: b[k] for k in ("compared", "flights")} if part == "flights" else b["held"]
-        days = dict(sorted(days.items()))
-        file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(json.dumps({"source": "adsb.lol", "source_url": PAGE, "days": days}, separators=(",", ":")) if part == "flights"
-                        else json.dumps({d: h for d, h in days.items() if h}, indent=1) + "\n")
+def due(tracks, published: dict, latest: str) -> list[str]:
+    """Days to build or build again: not official yet, and with more days of tracks around them than last time.
+    A second look a few days on sees new timetables, and aircraft that never flew again."""
+    have = set(tracks.days())
+    near = lambda d: sum(shift(d, n) in have for n in range(-WINDOW, WINDOW + 2))  # noqa: E731
+    return [d for d in sorted(have) if d > latest and shift(d, 1) in have and near(d) >= SEEN + 2
+            and near(d) > published.get(d, {}).get("days", 0)]
+
+
+def publish(built: list[dict], path: Path, review: Path, latest: str = "", reported: dict[str, set[int]] | None = None) -> None:
+    """Add days to the published list. Why flights were held is for people, not the site.
+    Days up to `latest` have official reports now, so they go, as does any flight since found to have had an incident."""
+    load = lambda p: json.loads(p.read_text()) if p.exists() else {}  # noqa: E731
+    days, held = load(path).get("days", {}), load(review)
+    for b in built:
+        days[b["date"]] = {k: b[k] for k in ("compared", "days", "flights")}
+        held[b["date"]] = b["held"]
+    days = {d: days[d] for d in sorted(days) if d > latest}
+    for d, x in days.items():
+        listed = barred(d, reported or {})
+        why = {f"{f['al']}{f['fl']}-{f['o']}-{f['d']}": named(f["fl"], f["o"], f["d"], listed) for f in x["flights"]}
+        x["flights"] = [f for f, w in zip(x["flights"], why.values()) if not w]
+        held[d] = held.get(d, {}) | {i: w for i, w in why.items() if w}
+    for p, text in ((path, json.dumps({"source": "adsb.lol", "source_url": PAGE, "days": days}, separators=(",", ":"))),
+                    (review, json.dumps({d: held[d] for d in sorted(held) if held[d]}, indent=1) + "\n")):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
