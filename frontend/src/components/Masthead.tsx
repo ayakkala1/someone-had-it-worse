@@ -1,11 +1,11 @@
-import type { DateRow } from '../types'
-import { addDays, longDate } from '../utils/format'
+import type { DateRow, Meta } from '../types'
+import { addDays, longDate, unofficial } from '../utils/format'
 import { Link, usePath } from '../utils/router'
 
 const Arrow = ({ d }: { d: 'l' | 'r' }) => <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden><path d={d === 'l' ? 'M11 3 2 12l9 9v-6h11V9H11z' : 'm13 3 9 9-9 9v-6H2V9h11z'} fill="currentColor" /></svg>
 
-export function Masthead({ date, dates }: { date?: string; dates?: DateRow[] }) {
-  const has = (d: string) => dates?.some((r) => r[0] === d)
+export function Masthead({ date, dates, meta }: { date?: string; dates?: DateRow[]; meta?: Meta }) {
+  const has = (d: string) => dates?.some((r) => r[0] === d) || (meta && unofficial(d, meta))
   const prev = date && addDays(date, -1), next = date && addDays(date, 1)
   const step = (d: string | undefined, dir: 'l' | 'r', word: string) => d && has(d)
     ? <Link to={`/report/${d}`} aria-label={`${word} day, ${longDate(d)}`} className="grid h-11 w-11 place-items-center hover:bg-terminal hover:text-amber"><Arrow d={dir} /></Link>

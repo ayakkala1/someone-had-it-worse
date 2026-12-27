@@ -1,4 +1,4 @@
-import type { Flight, Num, Status } from '../types'
+import type { Flight, Meta, Num, Status } from '../types'
 
 export const AIRLINES: Record<string, string> = {
   AA: 'American Airlines', AS: 'Alaska Airlines', B6: 'JetBlue Airways', DL: 'Delta Air Lines', F9: 'Frontier Airlines',
@@ -27,6 +27,8 @@ export const monthDay = (d: string) => fmt(utc(d), { month: 'long', day: 'numeri
 export const monthYear = (d: string) => fmt(utc(d), { month: 'long', year: 'numeric' })
 export const passDate = (d: string) => `${d.slice(8)} ${fmt(utc(d), { month: 'short' })} ${d.slice(0, 4)}`.toUpperCase()
 export const weekday = (d: string, plus = 0) => fmt(utc(addDays(d, plus)), { weekday: 'long' })
+/** Whether a day has only estimates: the official records have not reached it, but aircraft tracks have. */
+export const unofficial = (d: string, m: Pick<Meta, 'latest' | 'suspects'>) => /^\d{4}-\d\d-\d\d$/.test(d) && d > m.latest && !!m.suspects && d <= m.suspects
 export const localToday = () => { const n = new Date(); return `${n.getFullYear()}-${p2(n.getMonth() + 1)}-${p2(n.getDate())}` }
 
 export const issueNo = (n: number) => String(n).padStart(3, '0')
