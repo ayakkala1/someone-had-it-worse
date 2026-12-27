@@ -4,6 +4,7 @@ import type { Site } from '../App'
 import { Masthead } from '../components/Masthead'
 import type { DateRow, Meta, Suspect } from '../types'
 import { useLoad, type Load } from '../utils/data'
+import { newest } from '../utils/format'
 import { SuspectDay, SuspectsPage } from './SuspectsPage'
 
 vi.mock('../utils/data', async (load) => ({ ...(await load<typeof import('../utils/data')>()), useLoad: vi.fn() }))
@@ -63,6 +64,16 @@ it('gives an unrecorded day its own page, with the caveat', () => {
   expect(t).toContain('AS 11')
   expect(text(day([]))).not.toContain('best guesses')
   expect(text(day([]))).toContain('gap of several hours')
+})
+
+it('opens the site on the newest day, official or not', () => {
+  expect(newest(meta)).toBe('2026-12-25')
+  expect(newest({ ...meta, suspects: null })).toBe('2026-10-31')
+  expect(newest({ ...meta, latest: '2026-12-31' })).toBe('2026-12-31')
+  vi.mocked(useLoad).mockReturnValue({ state: 'ready', data: { days: { '2026-12-25': { compared: 9, flights: [f] } }, rows: [] } })
+  const home = (isHome: boolean) => renderToStaticMarkup(<SuspectDay date="2026-12-25" isHome={isHome} site={{ air, meta } as unknown as Site} />)
+  expect(home(true)).toContain('/report/2026-10-31')
+  expect(home(false)).not.toContain('/report/2026-10-31')
 })
 
 it('lets the arrows go past the official records, as far as there are estimates', () => {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNarrow } from '../hooks'
-import type { Airports, Conditions, Meta, Report } from '../types'
+import type { Airports, Conditions, Report } from '../types'
 import { addDays, airline, cityOnly, code, delayText, hm, index1, issueNo, localToday, longDate, monthDay } from '../utils/format'
 import { getJSON, useLoad } from '../utils/data'
 import { Link } from '../utils/router'
@@ -61,19 +61,6 @@ export function Reveal({ report, air, isHome }: { report: Report; air: Airports;
 
 const HOURS = 3_600_000
 /** Airport conditions, never flight claims. Disappears once the snapshot is stale. */
-/** The front page stops where the official records do. Say so, and point to what there is since. */
-export function SinceThen({ meta }: { meta: Meta }) {
-  if (!meta.suspects || meta.suspects <= meta.latest) return null
-  return (
-    <aside aria-label="Newer days" className="border-y border-steel bg-charcoal">
-      <div className="wrap flex flex-wrap items-baseline gap-x-8 gap-y-2 py-4">
-        <p>Official records stop at {longDate(meta.latest)}.</p>
-        <Link to="/suspects" className="font-semibold underline underline-offset-4">See the unofficial suspects up to {longDate(meta.suspects)}</Link>
-      </div>
-    </aside>
-  )
-}
-
 export function LiveStrip({ air, current }: { air: Airports; current: string | null }) {
   const c = useLoad<Conditions>(() => getJSON('live/conditions.json'), [])
   if (c.state !== 'ready') return null
