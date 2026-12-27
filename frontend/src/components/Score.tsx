@@ -1,0 +1,64 @@
+import type { DateRow, Flight, Report } from '../types'
+import { code, index1, longDate, monthYear, pctText, splitId } from '../utils/format'
+import { Link } from '../utils/router'
+
+export const COMPONENT: Record<string, string> = {
+  delay: 'Arriving late', ground: 'Shut in on the ground', gate_return: 'Going back to the gate', diversion: 'Landing somewhere else',
+  overnight: 'Losing the night', revisions: 'Changing estimates', cancelled: 'Cancellation', stranded: 'Never arriving',
+}
+
+/** Rank on a log ruler, so first and thousandth are both visible. */
+function Ruler({ rank, total }: { rank: number; total: number }) {
+  const at = (n: number) => (Math.log10(Math.max(n, 1)) / Math.log10(Math.max(total, 10))) * 100
+  const ticks = [1, 10, 100, 1000, 10000].filter((t) => t < total * .35)
+  const here = at(rank)
+  return (
+    <div role="img" aria-label={`Ranked ${rank.toLocaleString()} of ${total.toLocaleString()}`} className="relative mt-16 h-20">
+      <div className="absolute inset-x-0 top-4 h-1 bg-terminal" />
+      {[...ticks, total].map((t) => <div key={t} className={`absolute top-4 ${t === total ? 'text-right' : ''}`} style={t === total ? { right: 0 } : { left: `${at(t)}%` }}><span className={`block h-4 w-[3px] bg-terminal ${t === total ? 'ml-auto' : ''}`} /><span className="font-mono text-xs">{t.toLocaleString()}</span></div>)}
+      <div className="absolute -top-9 text-cancelled" style={{ left: `${here}%`, transform: `translateX(${-Math.min(here, 96)}%)` }}><span className="sign whitespace-nowrap text-3xl">You, No. {rank.toLocaleString()}</span></div>
+      <span className="absolute top-0 h-8 w-1.5 -translate-x-1/2 bg-cancelled" style={{ left: `${here}%` }} />
+    </div>
+  )
+}
+
+/** The founding story is not a daily winner, so it is measured against everyone, and then against its own day. */
+function Worse({ f, report, dates }: { f: Flight; report: Report; dates: DateRow[] }) {
+  const { flights, months } = report.baseline
+  const n = f.hist == null ? null : Number((flights * (1 - f.hist / 100)).toPrecision(3))
+  const day = dates.find((d) => d[0] === report.date), beaten = day && day[2] !== `${f.al}${f.fl}-${f.o}-${f.d}` ? day : undefined
+  const link = 'font-semibold underline underline-offset-4'
+  return (
+    <div>
+      <h2 className="text-5xl uppercase sm:text-6xl">Somebody had it worse</h2>
+      {n != null && n > 0 && <p className="mt-6 max-w-[48ch] text-lg">About {n.toLocaleString()} somebodies, in fact, among the {flights.toLocaleString()} flights reported from {monthYear(`${months[0]}-01`)} to {monthYear(`${months[1]}-01`)}. The passengers of {code(f)} had not been told. That is why this site exists.</p>}
+      <p className="mt-4 max-w-[48ch] text-lg">{beaten
+        ? <>The same day belonged to {splitId(beaten[2])}, which scored {index1(beaten[5])}. <Link to={`/report/${report.date}`} className={link}>See who had it worse</Link>.</>
+        : day ? <>That day, for once, nobody did. <Link to={`/report/${report.date}`} className={link}>See the official record</Link>.</>
+          : <>The official record for {longDate(report.date)} is not published yet. When it is, that day’s unluckiest flight will be named here.</>}</p>
+    </div>
+  )
+}
+
+export function Score({ f, report, dates }: { f: Flight; report: Report; dates?: DateRow[] }) {
+  const shades = ['bg-cancelled', 'bg-delayed', 'bg-amber', 'bg-ontime', 'bg-faded']
+  return (
+    <section className="paper on-paper border-b-2 border-terminal py-20">
+      <div className="wrap grid gap-14 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <h2 className="text-5xl uppercase sm:text-6xl">Where {index1(f.misery)} came from</h2>
+          {f.parts.length ? <>
+            <div className="mt-8 flex h-14 w-full border-2 border-terminal" aria-hidden>{f.parts.map(([k, p], i) => <span key={k} className={shades[i % 5]} style={{ width: `${p}%` }} />)}</div>
+            <dl className="mt-4 divide-y divide-terminal/30">{f.parts.map(([k, p], i) => <div key={k} className="flex items-center gap-3 py-2.5"><span className={`h-4 w-4 ${shades[i % 5]}`} /><dt className="flex-1 font-medium">{COMPONENT[k]}</dt><dd className="font-mono font-bold">{p.toFixed(1)}</dd></div>)}</dl>
+          </> : <p className="mt-6 max-w-[45ch]">Nowhere. Nothing happened to this flight that the index recognises as suffering.</p>}
+          <p className="mt-4 text-sm text-faded">Points out of 100. <Link to="/how-it-works" className="underline underline-offset-4">How the index works</Link>.</p>
+        </div>
+        {report.kind === 'demonstration' ? <Worse f={f} report={report} dates={dates ?? []} /> : <div>
+          <h2 className="text-5xl uppercase sm:text-6xl">Against everyone else</h2>
+          {f.rank != null && <Ruler rank={f.rank} total={report.stats.ranked} />}
+          <p className="mt-6 max-w-[48ch]">The typical flight that day scored {report.stats.median_misery.toFixed(1)}. {f.hist != null && `Against all ${report.baseline.flights.toLocaleString()} flights reported from ${monthYear(`${report.baseline.months[0]}-01`)} to ${monthYear(`${report.baseline.months[1]}-01`)}, this one is worse than ${pctText(f.hist)}.`}</p>
+        </div>}
+      </div>
+    </section>
+  )
+}

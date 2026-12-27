@@ -5,6 +5,7 @@ import { Hall } from '../components/Hall'
 import { Lookup } from '../components/Lookup'
 import { Perspective } from '../components/Perspective'
 import { LiveStrip, Reveal } from '../components/Reveal'
+import { Score } from '../components/Score'
 import { ShareButton } from '../components/ShareDialog'
 import { Loading, Notice } from '../components/States'
 import { Timeline } from '../components/Timeline'
@@ -17,7 +18,7 @@ import { context, deckLine } from '../utils/story'
 export function ReportPage({ date, site, isHome = false }: { date: string; site: Site; isHome?: boolean }) {
   const v = useLoad(() => getReport(date), [date])
   const { air, meta } = site
-  useTitle(isHome ? 'Someone Had It Worse: Daily Flight Misery Report' : date === 'demo' ? 'AS11, a demonstration | Someone Had It Worse' : /^\d{4}-/.test(date) ? `${longDate(date)} | Someone Had It Worse` : 'Someone Had It Worse')
+  useTitle(isHome ? 'Someone Had It Worse: Daily Flight Misery Report' : date === 'demo' ? 'AS11, the flight that started it | Someone Had It Worse' : /^\d{4}-/.test(date) ? `${longDate(date)} | Someone Had It Worse` : 'Someone Had It Worse')
   if (v.state === 'loading') return <Loading />
   if (v.state !== 'ready') return (
     <Notice word={v.state === 'missing' ? 'No report' : 'Delayed'} title={v.state === 'missing' ? 'Nothing on file for that day.' : 'That report did not load.'}>
@@ -35,14 +36,14 @@ export function ReportPage({ date, site, isHome = false }: { date: string; site:
         <BoardingPass id={id} f={f} air={air} date={r.date} kind={r.kind} issue={r.issue} total={r.stats.ranked} />
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
           <ShareButton image={{ id, f, air, date: r.date, kind: r.kind, issue: r.issue, total: r.stats.ranked, line }} path={`/report/${at}`} />
-          <Link to={`/flight/${at}/${id}`} className="font-semibold underline underline-offset-4">Read the full report on {code(f)}</Link>
+          {!demo && <Link to={`/flight/${at}/${id}`} className="font-semibold underline underline-offset-4">Read the full report on {code(f)}</Link>}
         </div>
       </div>
     </section>
     <Timeline f={f} date={r.date} air={air} reported={r.reported} demo={demo} />
+    {demo && <Score f={f} report={r} dates={site.dates} />}
     <Perspective f={f} date={r.date} air={air} />
-    <Awards report={r} />
-    <Hall report={r} air={air} since={meta.first} />
+    {!demo && <><Awards report={r} /><Hall report={r} air={air} since={meta.first} /></>}
     <Lookup meta={meta} />
   </>
 }

@@ -28,7 +28,7 @@ export function BoardingPass({ id, f, air, date, kind, issue, total }: { id: str
       <div className="min-w-0">
         <header className="on-amber flex items-center justify-between gap-4 bg-amber px-6 py-3 sm:px-8">
           <span className="sign flex items-center gap-3 whitespace-nowrap text-xl uppercase sm:text-3xl"><Picto name="plane" className="h-5 rotate-90 sm:h-6" />{airline(f.al)}</span>
-          <span className="sign whitespace-nowrap text-base uppercase sm:text-2xl">{kind === 'demonstration' ? 'Specimen' : 'Boarding pass'}</span>
+          <span className="sign whitespace-nowrap text-base uppercase sm:text-2xl">Boarding pass</span>
         </header>
         <div className="px-6 py-6 sm:px-8 sm:py-7">
           <div className="grid grid-cols-[auto_1fr_auto] items-end gap-3 sm:gap-6">
@@ -53,11 +53,11 @@ export function BoardingPass({ id, f, air, date, kind, issue, total }: { id: str
         <div className="flex flex-1 flex-col gap-4 px-6 py-5">
           <dl className="grid grid-cols-2 gap-4">
             {f.rank != null && <div className="col-span-2"><dt className="label text-faded">Misery index</dt><dd className="sign text-[6.5rem] tabular-nums">{index1(f.misery)}<span className="text-3xl text-faded"> /100</span></dd></div>}
-            {f.rank != null ? <Field k="Rank that day" big>{f.rank.toLocaleString()}<span className="block whitespace-nowrap font-sans text-xs font-semibold tracking-normal text-faded">of {total.toLocaleString()}</span></Field>
+            {kind === 'demonstration' ? <Field k="Record">Not official</Field> : f.rank != null ? <Field k="Rank that day" big>{f.rank.toLocaleString()}<span className="block whitespace-nowrap font-sans text-xs font-semibold tracking-normal text-faded">of {total.toLocaleString()}</span></Field>
               : <Field k="Rank that day" className="col-span-2">Not ranked</Field>}
             {issue && <Field k="Issue" big>No. {issueNo(issue)}</Field>}
           </dl>
-          {kind === 'demonstration' && <p className="sign mt-1 -rotate-6 self-center border-4 border-cancelled px-3 pb-1 pt-1.5 text-2xl uppercase text-cancelled">Demonstration</p>}
+          {kind === 'demonstration' && <p className="sign mt-1 -rotate-6 self-center border-4 border-cancelled px-3 pb-1 pt-1.5 text-2xl uppercase text-cancelled">The original</p>}
           <Barcode seed={date + id} className="mt-auto h-14 w-full" />
           {f.rank != null && <p className="label text-faded">Thank you for your patience.</p>}
         </div>
