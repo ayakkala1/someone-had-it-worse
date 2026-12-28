@@ -9,3 +9,7 @@ data/lookup/
 data/live/
 .DS_Store
 *.tsbuildinfo
+# Keys belong in GitHub's Actions secrets, or in a local .env that is never committed.
+.env
+.env.*
+!.env.example
